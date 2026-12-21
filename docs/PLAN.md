@@ -14,7 +14,8 @@
 - [x] Ejecutar y registrar el diagnóstico inicial actualizado.
 - [ ] Investigar `crowsnest.service` en estado failed.
 - [ ] Confirmar si el servicio Sonar debe estar activo en esta impresora.
-- [x] Confirmar que el MMU/Happy Hare ya no se utiliza en esta impresora.\n- [ ] Después de backups y revisión de includes, archivar los módulos MMU antiguos de Klipper; revisar aparte `mmu_server.py` y `timelapse.py` de Moonraker.
+- [x] Confirmar que el MMU/Happy Hare ya no se utiliza en esta impresora.
+- [ ] Después de backups y revisión de includes, archivar los módulos MMU antiguos de Klipper; revisar aparte `mmu_server.py` y `timelapse.py` de Moonraker.
 
 ## Fase 2 — Identificación física y configuración
 - [ ] Confirmar revisión de Manta E3EZ.
@@ -24,11 +25,13 @@
 - [ ] Confirmar periféricos realmente instalados y retirar referencias obsoletas de forma controlada.
 
 ## Fase 3 — Firmware reproducible
-- [x] Añadir firmware manager, flasheador Manta USB DFU e instalador transaccional MCU Linux CB1.\n- [x] Adaptar el preflight para Bookworm y Trixie, CB1 ARM64, estado READY, reposo y SCHED_FIFO.\n- [ ] Confirmar configuración STM32G0B1 (bootloader, reloj, comunicación) en menuconfig.
+- [x] Añadir firmware manager, flasheador Manta USB DFU e instalador transaccional MCU Linux CB1.
+- [x] Adaptar el preflight para Bookworm y Trixie, CB1 ARM64, estado READY, reposo y SCHED_FIFO.
+- [ ] Confirmar configuración STM32G0B1 (bootloader, reloj, comunicación) en menuconfig.
 - [ ] Confirmar perfil MCU Linux CB1.
-- [ ] Crear perfiles aislados y manifiestos de compilación.
-- [ ] Añadir preflight de solo lectura.
-- [ ] Añadir flasheo con confirmación, logs y recuperación.
+- [x] Implementar perfiles aislados y manifiestos de compilación.
+- [x] Añadir preflight de solo lectura.
+- [x] Añadir flasheo con confirmación, logs y recuperación.
 - [ ] Probar que Klipper vuelve a READY.
 
 ## Fase 4 — Mantenimiento
