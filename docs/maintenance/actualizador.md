@@ -51,7 +51,7 @@ Para abrir el menú:
 bash scripts/update_system.sh
 ```
 
-O desde el menú principal del proyecto, selecciona la opción 15.
+O desde el menú principal del proyecto, selecciona la opción 16.
 
 ## Flujo supervisado
 
