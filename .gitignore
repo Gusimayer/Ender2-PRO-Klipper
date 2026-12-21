@@ -1,0 +1,35 @@
+# Secretos, configuraciones operativas y datos de impresora
+*.log
+*.log.*
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.bak
+*.bkp
+*.backup
+*.sha256
+.env
+.env.*
+secrets*
+*secret*
+*token*
+*api_key*
+moonraker.conf
+KlipperScreen.conf
+crowsnest.conf
+printer.cfg
+printer-*.cfg
+*.gcode
+*.gco
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+
+# Entorno local y artefactos de firmware
+.firmware/
+artifacts/
+worktrees/
