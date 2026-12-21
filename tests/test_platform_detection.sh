@@ -40,7 +40,7 @@ EOF
         UPDATE_SYSTEM_CB1_INSTALLER="$TMP/mock-cb1-installer.sh" \
         UPDATE_SYSTEM_MOONRAKER="http://127.0.0.1:7125" \
         UPDATE_SYSTEM_ARCHITECTURE=arm64 \
-        bash "$UPDATER" --check-platform 2>&1) || rc=$?
+        bash "$UPDATER" --check-platform 2>&1)" || rc=$?
 
     if [[ "$expected" == accepted ]]; then
         if (( rc != 0 )); then
