@@ -35,7 +35,7 @@ El diagnóstico posterior leyó correctamente el modelo Device Tree: `BigTreeTec
 
 El `git status` mostrado no indicó modificaciones versionadas ni cambios en staging, pero sí varios archivos MMU sin seguimiento. La versión que informa Moonraker lleva el sufijo `-dirty`; conviene revisar cómo se calcula esa versión antes de interpretar el estado como una modificación de código ya versionado.
 
-El árbol de Klipper contiene archivos locales MMU sin seguimiento:
+El propietario ha confirmado que anteriormente utilizaba MMU/Happy Hare, pero que ya no utiliza ese sistema en esta impresora. Por tanto, las entradas MMU sin seguimiento que aparecen a continuación se consideran restos locales de esa instalación anterior. Aun así, antes de archivarlas o eliminarlas hay que verificar que `printer.cfg` y sus includes no las carguen y conservar una copia de seguridad.\n\nEl árbol de Klipper contiene archivos locales MMU sin seguimiento:
 
 - `klippy/extras/mmu/`
 - `klippy/extras/mmu_encoder.py`
@@ -75,7 +75,7 @@ Moonraker contiene también archivos locales MMU sin seguimiento:
 - `moonraker/components/mmu_server.py`
 - `moonraker/components/timelapse.py`
 
-No limpiar ni reemplazar estos archivos hasta determinar su procedencia y dependencias.
+No limpiar ni reemplazar estos archivos hasta obtener los backups y comprobar los includes activos. El propietario confirma que Happy Hare/MMU ya no se utiliza en esta impresora.
 
 ## Servicios y etiquetas heredadas
 
