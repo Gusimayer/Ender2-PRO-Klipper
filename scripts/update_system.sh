@@ -63,12 +63,15 @@ Uso:
   bash scripts/update_system.sh                 # abrir menú interactivo
   bash scripts/update_system.sh --menu
   bash scripts/update_system.sh --check-platform
-  bash scripts/update_system.sh --check-platform
   bash scripts/update_system.sh --check
   bash scripts/update_system.sh --update         # avanzar una fase
   bash scripts/update_system.sh --update-all     # ciclo completo supervisado
   bash scripts/update_system.sh --recover-manta-dfu /ruta/al/log-dfu.log
   bash scripts/update_system.sh --help
+
+--check-platform
+  Comprueba Debian 12/13, Device Tree CB1, arquitectura ARM64 y la MCU STM32G0B1.
+  No necesita que Klipper esté listo y no modifica nada.
 
 --check
   Comprueba plataforma, servicios, estado de impresión y comunicación MCU.
