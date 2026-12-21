@@ -162,14 +162,25 @@ check_rt_group_scheduler() {
     else
         die "No se puede leer la configuración del kernel para comprobar CONFIG_RT_GROUP_SCHED."
     fi
-
     case "$config_line" in
         CONFIG_RT_GROUP_SCHED=y)
             runtime="$(cat /proc/sys/kernel/sched_rt_runtime_us 2>/dev/null || true)"
-            [[ "$runtime" == "-1" ]] ||
-                die "El kernel tiene CONFIG_RT_GROUP_SCHED=y y sched_rt_runtime_us=$runtime. Para que klipper-mcu pueda activar SCHED_FIFO, aplica primero: sudo sysctl -w kernel.sched_rt_runtime_us=-1"
-            [[ -r "$sysctl_file" ]] &&
-                grep -Eq '^[[:space:]]*kernel\\.sched_rt_runtime_us[[:space:]]*=[[:space:]]*-1([[:space:]]*(#.*)?)?
+            [[ "$runtime" == "-1" ]] || die "CONFIG_RT_GROUP_SCHED=y y sched_rt_runtime_us=$runtime. Aplica: sudo sysctl -w kernel.sched_rt_runtime_us=-1"
+            [[ -r "$sysctl_file" ]] || die "El ajuste RT no es persistente. Crea $sysctl_file con la línea exacta: kernel.sched_rt_runtime_us = -1"
+            grep -Fqx 'kernel.sched_rt_runtime_us = -1' "$sysctl_file" || die "El archivo $sysctl_file no contiene la línea exacta: kernel.sched_rt_runtime_us = -1"
+            echo "CONFIG_RT_GROUP_SCHED=y; límite RT desactivado y ajuste persistente verificado."
+            ;;
+        "# CONFIG_RT_GROUP_SCHED is not set")
+            echo "CONFIG_RT_GROUP_SCHED desactivado en el kernel; no requiere ajuste RT global."
+            ;;
+        *)
+            die "No se pudo determinar CONFIG_RT_GROUP_SCHED en la configuración del kernel."
+            ;;
+    esac
+}
+
+check_health() {
+    local require_build_tools="${1:-1}"
     local audit available_kb service state info stats cmd
     local -a required_commands=(dpkg timeout curl python3 systemctl sha256sum)
     if [[ "$require_build_tools" == 1 ]]; then
