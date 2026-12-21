@@ -58,7 +58,7 @@ La plataforma inicial admitida por este proyecto es **Debian 12 Bookworm sobre A
 
 El diagnóstico no instala paquetes, no descarga código, no reinicia servicios, no modifica archivos y no flashea firmware.
 
-Para abrir el menú interactivo de documentación y utilidades:
+El actualizador de firmware puede abrirse desde el menú (opción 15) o directamente:\n\n```bash\nbash scripts/update_system.sh --check\nbash scripts/update_system.sh\n```\n\nActualiza únicamente las MCU Manta STM32G0B1 y CB1; no actualiza Debian, kernel ni Klipper Host. Consulta la [guía del actualizador](docs/maintenance/actualizador.md).\n\nPara abrir el menú interactivo de documentación y utilidades:
 
 ```bash
 cd ~/Ender2-PRO-Klipper
