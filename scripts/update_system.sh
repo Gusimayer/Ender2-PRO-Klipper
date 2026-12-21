@@ -45,6 +45,9 @@ else
 fi
 if [[ "$TEST_MODE" == 1 ]]; then
     CB1_MCU_BIN="${UPDATE_SYSTEM_CB1_MCU_BIN:-$HOME_DIR/.mock-klipper_mcu-test}"
+    ARCHITECTURE_OVERRIDE="${UPDATE_SYSTEM_ARCHITECTURE:?Missing test architecture}"
+else
+    ARCHITECTURE_OVERRIDE="$(dpkg --print-architecture)"
 fi
 
 FIRMWARE_ROOT="${FIRMWARE_ROOT:-$HOME_DIR/klipper-firmware}"
@@ -133,9 +136,7 @@ check_platform() {
     fi
     [[ "$cb1_detected" == 1 ]] ||
         die "No se pudo identificar BIGTREETECH CB1 mediante os-release o Device Tree."
-    local architecture
-    architecture="${ARCHITECTURE_OVERRIDE:-$(dpkg --print-architecture)}"
-    [[ "$architecture" == arm64 ]] || die "Se requiere arquitectura arm64 (detectada: $architecture)."
+    [[ "$ARCHITECTURE_OVERRIDE" == arm64 ]] || die "Se requiere arquitectura arm64 (detectada: $ARCHITECTURE_OVERRIDE)."
     local -a manta_devices=()
     mapfile -t manta_devices < <(find "$SERIAL_BY_ID_DIR" -maxdepth 1 -type l -name 'usb-Klipper_stm32g0b1xx*' -print 2>/dev/null | sort)
     (("${#manta_devices[@]}" == 1)) ||
