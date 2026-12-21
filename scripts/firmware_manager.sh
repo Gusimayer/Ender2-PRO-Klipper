@@ -209,7 +209,7 @@ build_profile() {
     check_source
     profile_paths "$profile"
     [[ -s "$CONFIG" && -s "$META" ]] || die "Perfil $profile no configurado. Ejecuta primero --configure $profile."
-    ensure_worktree
+    ensure_worktree "$profile"
     commit="$(git -C "$WT" rev-parse HEAD)"
     [[ "$(cat "$META")" == "$commit" ]] || die "El commit del perfil no coincide con su worktree."
     validate_config "$profile" "$CONFIG"
