@@ -61,6 +61,7 @@ El diagnóstico no instala paquetes, no descarga código, no reinicia servicios,
 El actualizador de firmware puede abrirse desde el menú (opción 15) o directamente:
 
 ```bash
+bash scripts/update_system.sh --check-platform
 bash scripts/update_system.sh --check
 bash scripts/update_system.sh
 ```
