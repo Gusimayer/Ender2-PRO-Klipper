@@ -17,7 +17,7 @@ Fecha de referencia: 21-12-2026. Fuente: información de terminal facilitada por
 | MCU principal | STM32G0B1 | Identificador USB de Klipper |
 | Enlace serie MCU | `/dev/serial/by-id/usb-Klipper_stm32g0b1xx_<identificador>-if00` | Confirmado; el número de serie se omite por privacidad |
 
-La salida de `cat /proc/device-tree/model` llegó concatenada con el prompt del terminal y no permite registrar con seguridad el valor literal. El identificador compatible confirma el CB1.
+El diagnóstico posterior leyó correctamente el modelo Device Tree: `BigTreeTech CB1`. El identificador compatible confirma `bigtreetech,cb1` y `allwinner,sun50i-h616`.
 
 ## Estado de Klipper y servicios
 
@@ -80,8 +80,6 @@ No limpiar ni reemplazar estos archivos hasta determinar su procedencia y depend
 ## Servicios y etiquetas heredadas
 
 Las descripciones systemd mostradas fueron `Klipper 3D Printer Firmware SV1` y `API Server for Klipper SV1`. Esas cadenas pueden ser etiquetas heredadas de una instalación anterior y no demuestran el modelo de impresora que está configurado. No cambiarlas hasta revisar las unidades en `/etc/systemd/system/` y la configuración activa.
-
-Las cadenas `SV1` son descripciones de unidad heredadas y no prueban qué modelo de impresora está cargado. Se revisarán las unidades systemd antes de cambiar esas etiquetas.
 
 ## Configuración de impresora observada
 
