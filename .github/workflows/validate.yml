@@ -18,3 +18,4 @@ jobs:
       - name: Check shell syntax
         run: |
           bash -n scripts/diagnostico.sh
+          bash -n scripts/backup.sh
