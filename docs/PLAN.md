@@ -6,7 +6,7 @@
 - [x] Registrar versiones y estado Git de Klipper.
 - [x] Registrar los archivos MMU locales que deben preservarse.
 - [x] Añadir diagnóstico de solo lectura.
-- [x] Añadir backup privado de árboles de usuario.
+- [x] Añadir backup privado de árboles de usuario.\n- [x] Añadir backup privilegiado de sistema y validación de rutas críticas.\n- [x] Añadir menú interactivo de navegación y utilidades.\n- [x] Añadir CI para comprobar sintaxis Bash.
 - [ ] Ejecutar el backup en el CB1 y copiarlo fuera del dispositivo.
 - [ ] Revisar el resultado del diagnóstico actualizado.
 
