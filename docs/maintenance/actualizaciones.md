@@ -32,7 +32,7 @@ Trixie se considerará una plataforma adicional y no una migración automática.
 
 ## Klipper local modificado
 
-En la captura de 21-12-2026, el repositorio Klipper estaba 148 commits detrás de upstream y contenía archivos MMU sin seguimiento. Está prohibido usar sobre ese árbol:
+En la captura de 21-12-2026, el repositorio Klipper estaba 148 commits detrás de upstream y contenía archivos MMU sin seguimiento. El propietario confirmó que MMU/Happy Hare ya no se utiliza en esta impresora. Está prohibido usar sobre ese árbol:
 - `git pull` o `git merge`;
 - `git reset --hard`;
 - `git clean`;
