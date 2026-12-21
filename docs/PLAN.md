@@ -11,7 +11,10 @@
 - [x] Añadir menú interactivo de navegación y utilidades.
 - [x] Añadir CI para comprobar sintaxis Bash.
 - [ ] Ejecutar el backup en el CB1 y copiarlo fuera del dispositivo.
-- [x] Ejecutar y registrar el diagnóstico inicial actualizado.\n- [ ] Investigar `crowsnest.service` en estado failed.\n- [ ] Confirmar si el servicio Sonar debe estar activo en esta impresora.\n- [ ] Identificar la procedencia y el uso de los módulos MMU locales de Klipper y Moonraker.
+- [x] Ejecutar y registrar el diagnóstico inicial actualizado.
+- [ ] Investigar `crowsnest.service` en estado failed.
+- [ ] Confirmar si el servicio Sonar debe estar activo en esta impresora.
+- [ ] Identificar la procedencia y el uso de los módulos MMU locales de Klipper y Moonraker.
 
 ## Fase 2 — Identificación física y configuración
 - [ ] Confirmar revisión de Manta E3EZ.
