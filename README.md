@@ -71,7 +71,7 @@ Para crear un backup privado de los árboles de usuario (incluye archivos MMU lo
 bash scripts/backup.sh
 ```
 
-El backup puede contener credenciales y datos privados. Se guarda localmente con permisos restringidos; cópialo fuera del CB1 y no lo subas a GitHub.
+El backup puede contener credenciales y datos privados. Se guarda localmente con permisos restringidos; cópialo fuera del CB1 y no lo subas a GitHub.\n\nAntes de cambios de firmware o sistema, crea también el backup privilegiado:\n\n```bash\nsudo bash scripts/backup_system.sh\n```\n\nEste segundo script requiere espacio libre suficiente y comprueba rutas críticas antes de crear el archivo.
 
 ## Estructura
 
