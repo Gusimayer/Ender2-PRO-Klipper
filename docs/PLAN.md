@@ -14,7 +14,7 @@
 - [x] Ejecutar y registrar el diagnóstico inicial actualizado.
 - [ ] Investigar `crowsnest.service` en estado failed.
 - [ ] Confirmar si el servicio Sonar debe estar activo en esta impresora.
-- [ ] Identificar la procedencia y el uso de los módulos MMU locales de Klipper y Moonraker.
+- [x] Confirmar que el MMU/Happy Hare ya no se utiliza en esta impresora.\n- [ ] Después de backups y revisión de includes, archivar los módulos MMU antiguos de Klipper; revisar aparte `mmu_server.py` y `timelapse.py` de Moonraker.
 
 ## Fase 2 — Identificación física y configuración
 - [ ] Confirmar revisión de Manta E3EZ.
@@ -24,7 +24,7 @@
 - [ ] Confirmar periféricos realmente instalados y retirar referencias obsoletas de forma controlada.
 
 ## Fase 3 — Firmware reproducible
-- [ ] Confirmar configuración STM32G0B1 (bootloader, reloj, comunicación).
+- [x] Añadir firmware manager, flasheador Manta USB DFU e instalador transaccional MCU Linux CB1.\n- [x] Adaptar el preflight para Bookworm y Trixie, CB1 ARM64, estado READY, reposo y SCHED_FIFO.\n- [ ] Confirmar configuración STM32G0B1 (bootloader, reloj, comunicación) en menuconfig.
 - [ ] Confirmar perfil MCU Linux CB1.
 - [ ] Crear perfiles aislados y manifiestos de compilación.
 - [ ] Añadir preflight de solo lectura.
@@ -32,7 +32,7 @@
 - [ ] Probar que Klipper vuelve a READY.
 
 ## Fase 4 — Mantenimiento
-- [ ] Actualizador compatible con Bookworm.
+- [x] Publicar actualizador de firmware compatible con Bookworm y Trixie; pendiente de primera ejecución real en esta Ender 2 Pro.
 - [ ] Compatibilidad Trixie como plataforma separada y probada.
 - [ ] Actualizaciones de Klipper, Moonraker y frontends diferenciadas del firmware.
 - [ ] Diagnóstico ampliado y registro de versiones.
