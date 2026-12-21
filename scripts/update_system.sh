@@ -62,6 +62,7 @@ usage() {
 Uso:
   bash scripts/update_system.sh                 # abrir menú interactivo
   bash scripts/update_system.sh --menu
+  bash scripts/update_system.sh --check-platform
   bash scripts/update_system.sh --check
   bash scripts/update_system.sh --update         # avanzar una fase
   bash scripts/update_system.sh --update-all     # ciclo completo supervisado
@@ -106,12 +107,12 @@ check_platform() {
     [[ -r "$OS_RELEASE_FILE" ]] || die "No se puede leer $OS_RELEASE_FILE."
     # shellcheck disable=SC1091
     source "$OS_RELEASE_FILE"
-    case "${VERSION_CODENAME:-}" in
-        bookworm|trixie)
+    case "${VERSION_CODENAME:-}:${VERSION_ID:-}" in
+        bookworm:12|trixie:13)
             printf 'Distribución admitida por el actualizador: Debian %s (%s).\n' "${VERSION_ID:-?}" "$VERSION_CODENAME"
             ;;
         *)
-            die "Distribución no admitida: ${VERSION_CODENAME:-desconocida}. Se admiten Debian 12 Bookworm y Debian 13 Trixie."
+            die "Distribución no admitida o incoherente: ${VERSION_CODENAME:-desconocida} / ${VERSION_ID:-desconocida}. Se admiten Debian 12 Bookworm y Debian 13 Trixie."
             ;;
     esac
     [[ "${ID:-}" == debian || "${ID:-}" == armbian ]] ||
