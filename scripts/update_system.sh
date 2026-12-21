@@ -90,9 +90,10 @@ el flasheo: revisa el log y utiliza --recover-manta-dfu solo cuando las
 evidencias de descarga completa y Klipper READY se hayan confirmado.
 El flasheo DFU de la Manta se realiza por USB; no requiere microSD ni pulsar botones.
 No reinicia el CB1.
-Las actualizaciones de Klipper Host, Moonraker, Mainsail, Crowsnest y
-KlipperScreen y los paquetes del sistema (fila System, si está habilitada)
-se gestionan en Mainsail > Update Manager. Este menú solo programa las dos MCU.
+Klipper Host, Moonraker, Mainsail, Crowsnest y KlipperScreen se actualizan por
+separado desde Mainsail > Update Manager. Este script programa únicamente las
+dos MCU: STM32G0B1 de la Manta y MCU Linux del CB1. No ejecuta APT ni actualiza
+Debian, Armbian, kernel, Device Tree o U-Boot.
 
 IMPORTANTE: úsalo solo en el hardware indicado y con supervisión presencial.
 HELP
@@ -511,9 +512,10 @@ maintenance_menu() {
  5) Ayuda paso a paso
  6) Salir
 
-Klipper Host, Moonraker, Mainsail, Crowsnest, KlipperScreen
-y la fila System (si `enable_system_updates` está habilitado en Moonraker)
-se gestionan en Mainsail > Update Manager. Este menú solo programa las dos MCU.
+Klipper Host, Moonraker, Mainsail, Crowsnest y KlipperScreen se actualizan por
+separado desde Mainsail > Update Manager. Este script programa únicamente las
+dos MCU: STM32G0B1 de la Manta y MCU Linux del CB1. No ejecuta APT ni actualiza
+Debian, Armbian, kernel, Device Tree o U-Boot.
 MENU
         read -r -p "Selecciona una opción: " choice || return 0
         case "$choice" in
@@ -531,16 +533,15 @@ MENU
                 cat <<'HELP'
 
 AYUDA RÁPIDA
-1. En Mainsail > Update Manager, actualiza Klipper Host y los servicios.
-2. Si aparece la fila System, revisa la lista de paquetes antes de actualizar. No aceptes
-   kernel, DTB, U-Boot ni armbian-firmware sin un procedimiento específico validado.
-3. Espera a que Mainsail muestre Ready y la impresora esté en reposo.
-4. En SSH: cd ~/Ender2-PRO-Klipper
-5. Ejecuta: bash scripts/update_system.sh
-6. Selecciona 2 para realizar la comprobación previa.
-7. Si pasa todas las comprobaciones, selecciona 1.
-8. Revisa Mainsail cuando el actualizador se detenga y confirma solo si indica Ready.
-9. Al terminar, comprueba sensores, BLTouch, movimientos y una impresión de prueba supervisada.
+1. Este actualizador solo programa la Manta STM32G0B1 y la MCU Linux del CB1.
+2. No actualiza Klipper Host, Moonraker, frontends, Debian ni kernel.
+3. Abre Mainsail > Update Manager para revisar esas otras actualizaciones.
+4. Espera a que Mainsail indique Ready y la impresora esté inactiva.
+5. En SSH: cd ~/Ender2-PRO-Klipper
+6. Ejecuta: bash scripts/update_system.sh
+7. Selecciona primero 2 (comprobación previa).
+8. Si pasa, vuelve al menú y selecciona 1.
+9. Lee cada confirmación; al concluir revisa Mainsail, sensores y movimientos de forma supervisada.
 
 No antepongas sudo al comando completo. No apagues el CB1 durante el proceso.
 Consulta docs/maintenance/actualizador.md para instrucciones completas.
