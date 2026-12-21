@@ -1,19 +1,31 @@
 # Documentación — Ender 2 Pro Klipper
 
-## Índice
+## Inicio del proyecto
+- [Plan de trabajo y estado de validación](PLAN.md)
 
-### Hardware
-- [Inventario del sistema](hardware/inventario-sistema.md)
+## Hardware
+- [Inventario del sistema CB1 / Manta E3EZ](hardware/inventario-sistema.md)
+- [Perfiles MCU de referencia para Manta E3EZ y CB1](hardware/manta-e3ez-perfiles.md)
 
-### Instalación y software
-- [Línea base de software](installation/linea-base.md)
+## Instalación y software
+- [Línea base Bookworm y estrategia Trixie](installation/linea-base.md)
 
-### Mantenimiento
+## Configuración
+- [Configuración de impresora: requisitos de validación](configuration/README.md)
+
+## Mantenimiento
 - [Política de actualizaciones](maintenance/actualizaciones.md)
-- [Seguridad y copias de seguridad](maintenance/seguridad-backups.md)
+- [Adaptación de la arquitectura del proyecto Ender 3 V2](maintenance/reutilizacion-ender3-v2.md)
+- [Copias de seguridad y privacidad](maintenance/seguridad-backups.md)
 
-### Configuración
-- La configuración de la impresora se documentará después de revisar el `printer.cfg` activo y confirmar físicamente los componentes. No se publicarán parámetros de pines ni macros sin validación.
+## Recuperación
+- [Estado y requisitos para habilitar la recuperación](recovery/README.md)
 
-### Recuperación
-- Los procedimientos de recuperación de firmware y sistema se incorporarán una vez confirmadas la revisión de placa, las opciones de compilación y el método de recuperación real.
+## Herramientas
+Desde la raíz del repositorio:
+
+```bash
+bash scripts/menu.sh
+```
+
+El menú permite navegar por la documentación, ejecutar un diagnóstico de solo lectura y crear backups bajo confirmación. No incluye todavía un actualizador de firmware: se habilitará cuando la revisión de placa y los perfiles MCU estén validados.
