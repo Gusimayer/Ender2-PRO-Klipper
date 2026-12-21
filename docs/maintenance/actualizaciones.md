@@ -56,3 +56,10 @@ Toda operación de firmware requiere:
 ## Gestor de actualizaciones
 
 Las actualizaciones de Klipper/Moonraker/frontend se mantendrán diferenciadas de las de MCU. La interfaz Mainsail Update Manager puede utilizarse para componentes que gestione correctamente; revisar individualmente los cambios de sistema antes de aceptar actualizaciones del kernel, bootloader, Device Tree o firmware de Armbian.
+
+
+## Actualizador de firmware de esta máquina
+
+El script principal es [`scripts/update_system.sh`](../../scripts/update_system.sh). Admite Debian 12 Bookworm y Debian 13 Trixie y programa exclusivamente la MCU STM32G0B1 de la Manta y la MCU Linux del CB1. No instala paquetes APT ni actualiza Klipper Host, Moonraker, Mainsail, kernel o Armbian.
+
+Consulta la [guía completa del actualizador](actualizador.md). El proceso exige backups, preflight, confirmaciones manuales y comprobación de READY; no es una actualización desatendida.
