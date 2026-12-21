@@ -104,7 +104,7 @@ check_platform() {
     source "$OS_RELEASE_FILE"
     case "${VERSION_CODENAME:-}" in
         bookworm|trixie)
-            printf 'Distribución admitida por el actualizador: Debian %s (%s).\\n' "${VERSION_ID:-?}" "$VERSION_CODENAME"
+            printf 'Distribución admitida por el actualizador: Debian %s (%s).\n' "${VERSION_ID:-?}" "$VERSION_CODENAME"
             ;;
         *)
             die "Distribución no admitida: ${VERSION_CODENAME:-desconocida}. Se admiten Debian 12 Bookworm y Debian 13 Trixie."
@@ -133,7 +133,9 @@ check_platform() {
     fi
     [[ "$cb1_detected" == 1 ]] ||
         die "No se pudo identificar BIGTREETECH CB1 mediante os-release o Device Tree."
-    [[ "$(dpkg --print-architecture)" == arm64 ]] || die "Se requiere arquitectura arm64."
+    local architecture
+    architecture="${ARCHITECTURE_OVERRIDE:-$(dpkg --print-architecture)}"
+    [[ "$architecture" == arm64 ]] || die "Se requiere arquitectura arm64 (detectada: $architecture)."
     local -a manta_devices=()
     mapfile -t manta_devices < <(find "$SERIAL_BY_ID_DIR" -maxdepth 1 -type l -name 'usb-Klipper_stm32g0b1xx*' -print 2>/dev/null | sort)
     (("${#manta_devices[@]}" == 1)) ||
@@ -517,8 +519,8 @@ MENU
             1) run_update_all ;;
             2) run_check ;;
             3)
-                [[ -f "$SCRIPT_DIR/diagnose.sh" ]] || die "No se encuentra scripts/diagnostico.sh."
-                bash "$SCRIPT_DIR/diagnose.sh"
+                [[ -f "$SCRIPT_DIR/diagnostico.sh" ]] || die "No se encuentra scripts/diagnostico.sh."
+                bash "$SCRIPT_DIR/diagnostico.sh"
                 ;;
             4)
                 [[ -f "$FIRMWARE_MANAGER" ]] || die "No se encuentra firmware_manager.sh."
@@ -540,7 +542,7 @@ AYUDA RÁPIDA
 9. Al terminar, comprueba sensores, BLTouch, movimientos y una impresión de prueba supervisada.
 
 No antepongas sudo al comando completo. No apagues el CB1 durante el proceso.
-Consulta docs/maintenance/GUIA-USO-SCRIPTS.md para instrucciones completas.
+Consulta docs/maintenance/actualizador.md para instrucciones completas.
 HELP
                 ;;
             6) echo "Saliendo del actualizador."; return 0 ;;
@@ -553,6 +555,7 @@ case "${1:-}" in
     --help|-h) [[ $# -eq 1 ]] || die "Argumentos adicionales no permitidos."; usage ;;
     --menu) [[ $# -eq 1 ]] || die "Argumentos adicionales no permitidos."; maintenance_menu ;;
     --check) [[ $# -eq 1 ]] || die "Argumentos adicionales no permitidos."; run_check ;;
+    --check-platform) [[ $# -eq 1 ]] || die "Argumentos adicionales no permitidos."; check_platform ;;
     --update) [[ $# -eq 1 ]] || die "Argumentos adicionales no permitidos."; run_update ;;
     --update-all) [[ $# -eq 1 ]] || die "Argumentos adicionales no permitidos."; run_update_all ;;
     --recover-manta-dfu) [[ $# -eq 2 ]] || die "Uso: --recover-manta-dfu /ruta/al/log-dfu.log"; recover_manta_dfu "$2" ;;
