@@ -106,6 +106,19 @@ NOTICE
     pause
 }
 
+run_firmware_updater() {
+    cat <<'NOTICE'
+El actualizador programa exclusivamente:
+- Firmware STM32G0B1 de la Manta E3EZ.
+- MCU Linux del CB1.
+
+No actualiza Debian/Armbian, kernel ni Klipper Host/Moonraker/frontends.
+Las operaciones requieren impresora en reposo, backups y confirmaciones.
+NOTICE
+    bash "$ROOT_DIR/scripts/update_system.sh"
+    pause
+}
+
 run_system_backup() {
     cat <<'NOTICE'
 El backup privilegiado incluye archivos del sistema, unidades systemd,
@@ -144,6 +157,7 @@ while true; do
   12) Diagnóstico de solo lectura
   13) Crear backup privado de usuario
   14) Crear backup privilegiado de sistema
+  15) Actualizador de firmware (Manta + CB1)
 
   0) Salir
 ========================================================
@@ -166,6 +180,7 @@ MENU
         12) run_diagnostic ;;
         13) run_user_backup ;;
         14) run_system_backup ;;
+        15) run_firmware_updater ;;
         0) echo "Hasta pronto."; exit 0 ;;
         *) echo "Opción no válida."; pause ;;
     esac
