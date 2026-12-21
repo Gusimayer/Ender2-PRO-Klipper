@@ -99,12 +99,37 @@ check_source() {
 }
 
 ensure_worktree() {
-    local commit existing
+    local profile="$1" commit existing status stamp migrated_config
     commit="$(git -C "$KLIPPER_DIR" rev-parse HEAD)"
     if [[ -e "$WT/.git" ]]; then
         existing="$(git -C "$WT" rev-parse HEAD)"
-        [[ "$existing" == "$commit" ]] ||
-            die "El worktree usa otro commit ($existing); origen actual $commit. No se actualizará automáticamente."
+        if [[ "$existing" != "$commit" ]]; then
+            status="$(git -C "$WT" status --porcelain --untracked-files=all)"
+            [[ -z "$status" ]] || die "El worktree $WT contiene cambios locales no ignorados; no se cambiará de versión. Estado: $status"
+            stamp="$(date '+%Y%m%d-%H%M%S')"
+            if [[ -s "$CONFIG" ]]; then
+                cp -p -- "$CONFIG" "$PROFILE/.config.before-$existing-$stamp"
+            fi
+            echo "Actualizando worktree aislado del perfil $profile: $existing -> $commit"
+            git -C "$WT" checkout --detach "$commit" ||
+                die "No se pudo cambiar el worktree al commit activo de Klipper."
+            if [[ -s "$CONFIG" ]]; then
+                install -m 600 "$CONFIG" "$WT/.config"
+                if ! (cd "$WT" && make olddefconfig); then
+                    install -m 600 "$WT/.config" "$PROFILE/.config.migrated"
+                    die "No se pudo migrar la configuración $profile con Kconfig de la nueva versión. Ejecuta --configure $profile y revisa menuconfig."
+                fi
+                if ! validate_config "$profile" "$WT/.config"; then
+                    install -m 600 "$WT/.config" "$PROFILE/.config.migrated"
+                    die "La nueva versión de Klipper cambió opciones necesarias del perfil $profile. Ejecuta --configure $profile, revisa menuconfig y vuelve a compilar."
+                fi
+                install -m 600 "$WT/.config" "$CONFIG"
+                printf '%s\n' "$commit" > "$META"
+                sha256sum "$CONFIG" > "$PROFILE/config.sha256"
+                rm -f -- "$PROFILE/.config.migrated"
+                echo "Configuración $profile migrada y validada para el nuevo commit."
+            fi
+        fi
     else
         [[ ! -e "$WT" ]] || die "La ruta del worktree existe pero no es un worktree Git: $WT"
         git -C "$KLIPPER_DIR" worktree add --detach "$WT" "$commit" ||
@@ -139,7 +164,7 @@ configure_profile() {
     check_source
     profile_paths "$profile"
     mkdir -p "$PROFILE" "$ART"
-    ensure_worktree
+    ensure_worktree "$profile"
 
     if [[ ! -s "$CONFIG" ]]; then
         if [[ "$profile" == cb1 ]]; then
@@ -152,7 +177,16 @@ configure_profile() {
             fi
         fi
     else
-        cp -- "$CONFIG" "$WT/.config"
+        if [[ -s "$PROFILE/.config.migrated" ]]; then
+            cp -- "$PROFILE/.config.migrated" "$WT/.config"
+            echo "Se usará la configuración migrada de Kconfig para revisión manual."
+        else
+            cp -- "$CONFIG" "$WT/.config"
+        fi
+    fi
+
+    if [[ -s "$WT/.config" ]]; then
+        (cd "$WT" && make olddefconfig) || die "No se pudo actualizar la configuración Kconfig del perfil $profile."
     fi
 
     section "CONFIGURACIÓN $profile"
@@ -164,6 +198,7 @@ configure_profile() {
     install -m 600 "$WT/.config" "$CONFIG"
     git -C "$WT" rev-parse HEAD > "$META"
     sha256sum "$CONFIG" > "$PROFILE/config.sha256"
+    rm -f -- "$PROFILE/.config.migrated"
     echo "Perfil $profile guardado y validado."
     cat "$PROFILE/config.sha256"
 }
@@ -185,7 +220,7 @@ build_profile() {
     section "COMPILACIÓN $profile"
     echo "Commit: $commit"
     echo "Configuración: $(sha256sum "$CONFIG" | awk '{print $1}')"
-    (cd "$WT" && make) || die "La compilación de $profile ha fallado."
+    (cd "$WT" && make clean && make) || die "La compilación limpia de $profile ha fallado."
 
     if [[ "$profile" == manta ]]; then
         out_file="$WT/out/klipper.bin"
@@ -266,6 +301,7 @@ build_profile() {
 }
 
 show_status() {
+    printf "Klipper activo: %s\\n" "$(git -C "$KLIPPER_DIR" rev-parse HEAD 2>/dev/null || echo desconocido)"
     for profile in manta cb1; do
         profile_paths "$profile"
         echo "[$profile]"
