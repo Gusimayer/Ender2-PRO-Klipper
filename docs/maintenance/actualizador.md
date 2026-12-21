@@ -115,7 +115,38 @@ MANTA VERIFICADA
 
 Si no estás seguro, no confirmes. El ciclo puede reanudarse desde la fase guardada.
 
-### 5. MCU Linux del CB1
+### 5. Requisito SCHED_FIFO en kernels Armbian con RT_GROUP_SCHED
+
+Algunos kernels Armbian para CB1 se compilan con `CONFIG_RT_GROUP_SCHED=y`. En esa configuración, el servicio `klipper-mcu` puede fallar con:
+
+```text
+Got error -1 in sched_setscheduler: (1)Operation not permitted
+```
+
+Comprueba la configuración del kernel y el valor efectivo:
+
+```bash
+zgrep CONFIG_RT_GROUP_SCHED /proc/config.gz
+cat /proc/sys/kernel/sched_rt_runtime_us
+```
+
+Si el kernel muestra `CONFIG_RT_GROUP_SCHED=y`, primero prueba el ajuste temporal:
+
+```bash
+sudo sysctl -w kernel.sched_rt_runtime_us=-1
+sudo systemctl restart klipper-mcu
+```
+
+Confirma que `klipper-mcu` queda activo y que Moonraker vuelve a `ready`. Solo después de validar la solución, hazla persistente:
+
+```bash
+echo "kernel.sched_rt_runtime_us = -1" | sudo tee /etc/sysctl.d/10-disable-rt-group-limit.conf
+sudo sysctl -p /etc/sysctl.d/10-disable-rt-group-limit.conf
+```
+
+Este ajuste desactiva el límite global de ancho de banda de tareas RT (el valor `-1` significa sin límite). Puede permitir que una tarea RT descontrolada monopolice CPU; úsalo únicamente cuando se haya confirmado que el límite del kernel impide arrancar la MCU Linux de Klipper. El actualizador exige que el valor esté activo y que el archivo persistente exista antes de sustituir `klipper_mcu`.
+
+### 6. MCU Linux del CB1
 
 El gestor compila `klipper.elf` en el perfil Linux y archiva el ejecutable con SHA256. El instalador:
 - comprueba ELF ARM64 y dependencias;
