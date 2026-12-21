@@ -19,4 +19,5 @@ jobs:
         run: |
           bash -n scripts/diagnostico.sh
           bash -n scripts/backup.sh
+          bash -n scripts/backup_system.sh
           bash -n scripts/menu.sh
