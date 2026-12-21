@@ -40,8 +40,8 @@ Perfiles:
   manta: STM32G0B1, bootloader 8 KiB, cristal 8 MHz, USB PA11/PA12.
   cb1:   Linux process, 50 MHz, USB VID 0x1d50 / PID 0x614e.
 
-El perfil CB1 parte como referencia de ~/migration-backup/klipper/.config.
-Debe revisarse y guardarse mediante --configure cb1 antes de compilar.
+El perfil CB1 reutiliza ~/migration-backup/klipper/.config si está disponible.
+Si no existe, menuconfig se abre con valores predeterminados y debe configurarse manualmente.
 HELP
 }
 
