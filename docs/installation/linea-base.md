@@ -37,7 +37,7 @@ No actualizar hasta:
 4. revisar el diff de la actualización propuesta;
 5. planificar una validación y reversión.
 
-## Servicios activos en la captura
+## Segunda captura de diagnóstico — 21-12-2026\n\nServicios principales:\n- `klipper.service`: active/enabled.\n- `klipper-mcu.service`: active/enabled.\n- `moonraker.service`: active/enabled.\n- `KlipperScreen.service`: active/enabled.\n- `moonraker-obico.service`: active/enabled.\n\nServicios auxiliares:\n- `crowsnest.service`: failed/enabled. Debe investigarse con `systemctl status crowsnest` y `journalctl -u crowsnest -b`; no asumir que la causa sea una cámara ausente.\n- `sonar.service`: inactive/enabled. Confirmar si Sonar se usa realmente antes de activarlo.\n\n## Repositorios auxiliares
 
 - `klipper.service`
 - `klipper-mcu.service`
@@ -45,9 +45,9 @@ No actualizar hasta:
 - `KlipperScreen.service`
 - `moonraker-obico.service`
 
-La lista no mostró Crowsnest ni Sonar entre los servicios activos. Esto no descarta que estén instalados pero detenidos.
+El diagnóstico detallado posterior mostró que ambos tienen unidades systemd instaladas y habilitadas; Crowsnest terminó en estado `failed` y Sonar está `inactive`.
 
-## Estado API
+## Estado Git de componentes auxiliares\n\n- Moonraker: `v0.11.0-11-g73e8d79`, commit `73e8d797660c157ba5740820bef4238c5537e731`, rama `master` alineada con `origin/master`, pero con `moonraker/components/mmu_server.py` y `moonraker/components/timelapse.py` sin seguimiento.\n- Mainsail config: `v1.2.1-1-gff3869a`, commit `ff3869a621db17ce3ef660adbbd3fa321995ac42`, limpio y alineado.\n- Crowsnest: `v4.2.0-1-gcf936da`, commit `cf936dabdcf6a3d1eb0138d8eea9044745b40db6`, limpio y alineado.\n- KlipperScreen: `v0.4.8-60-gc198419f`, commit `c198419fc4ee55380e9a2c1c6b5011d83feed531`, limpio y alineado.\n\nNo se han actualizado estos componentes. El estado de Git por sí solo no confirma que una versión sea adecuada para la configuración actual.\n\n## Estado API
 
 La consulta a `http://127.0.0.1:7125/printer/info` devolvió:
 - `state: ready`
