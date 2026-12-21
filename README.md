@@ -48,20 +48,37 @@ La plataforma inicial admitida por este proyecto es **Debian 12 Bookworm sobre A
 1. Lee [el inventario del sistema](docs/hardware/inventario-sistema.md).
 2. Revisa [la línea base de software](docs/installation/linea-base.md).
 3. Consulta [la política de actualizaciones](docs/maintenance/actualizaciones.md).
-4. Consulta el [plan de trabajo](docs/PLAN.md).\n5. Ejecuta el diagnóstico de solo lectura:
+4. Consulta el [plan de trabajo](docs/PLAN.md).
+5. Ejecuta el diagnóstico de solo lectura:
 
    ```bash
    cd ~/Ender2-PRO-Klipper
    bash scripts/diagnostico.sh
    ```
 
-El diagnóstico no instala paquetes, no descarga código, no reinicia servicios, no modifica archivos y no flashea firmware.\n\nPara abrir el menú interactivo de documentación y utilidades:\n\n```bash\ncd ~/Ender2-PRO-Klipper\nbash scripts/menu.sh\n```\n\nPara crear un backup privado de los árboles de usuario (incluye archivos MMU locales sin seguimiento):\n\n```bash\nbash scripts/backup.sh\n```\n\nEl backup puede contener credenciales y datos privados. Se guarda localmente con permisos restringidos; cópialo fuera del CB1 y no lo subas a GitHub.
+El diagnóstico no instala paquetes, no descarga código, no reinicia servicios, no modifica archivos y no flashea firmware.
+
+Para abrir el menú interactivo de documentación y utilidades:
+
+```bash
+cd ~/Ender2-PRO-Klipper
+bash scripts/menu.sh
+```
+
+Para crear un backup privado de los árboles de usuario (incluye archivos MMU locales sin seguimiento):
+
+```bash
+bash scripts/backup.sh
+```
+
+El backup puede contener credenciales y datos privados. Se guarda localmente con permisos restringidos; cópialo fuera del CB1 y no lo subas a GitHub.
 
 ## Estructura
 
 - `docs/hardware/`: hardware e inventario.
 - `docs/installation/`: sistema operativo y línea base de software.
-- `docs/configuration/`: validación de configuración de la impresora.\n- [Plan de trabajo](docs/PLAN.md): fases y estado real de validación.
+- `docs/configuration/`: validación de configuración de la impresora.
+- [Plan de trabajo](docs/PLAN.md): fases y estado real de validación.
 - `docs/maintenance/`: actualizaciones, firmware y copias de seguridad.
 - `docs/recovery/`: recuperación documentada.
 - `scripts/`: herramientas de diagnóstico no destructivas.
