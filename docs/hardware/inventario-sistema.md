@@ -33,7 +33,7 @@ La salida de `cat /proc/device-tree/model` llegó concatenada con el prompt del 
 | Moonraker Obico | Servicio activo | Confirmado |
 | MCU Linux | `klipper-mcu.service` activo | Confirmado |
 
-El árbol de Klipper contiene archivos locales MMU sin seguimiento:
+El `git status` mostrado no indicó modificaciones versionadas ni cambios en staging, pero sí varios archivos MMU sin seguimiento. La versión que informa Moonraker lleva el sufijo `-dirty`; conviene revisar cómo se calcula esa versión antes de interpretar el estado como una modificación de código ya versionado.\n\nEl árbol de Klipper contiene archivos locales MMU sin seguimiento:
 
 - `klippy/extras/mmu/`
 - `klippy/extras/mmu_encoder.py`
@@ -46,7 +46,7 @@ El árbol de Klipper contiene archivos locales MMU sin seguimiento:
 
 Moonraker reportó `v0.13.0-699-gc707dd192-dirty`. Estos archivos deben tratarse como trabajo local que hay que preservar. No ejecutar `git pull`, `git reset`, `git clean`, rebase, cambio de rama ni reinstalación de Klipper hasta obtener una copia y determinar su procedencia y uso.
 
-## Configuración de impresora observada
+## Servicios y etiquetas heredadas\n\nLas descripciones systemd mostradas fueron `Klipper 3D Printer Firmware SV1` y `API Server for Klipper SV1`. Esas cadenas pueden ser etiquetas heredadas de una instalación anterior y no demuestran el modelo de impresora que está configurado. No cambiarlas hasta revisar las unidades en `/etc/systemd/system/` y la configuración activa.\n\nServicios que aparecieron activos en la consulta facilitada: `klipper-mcu`, `klipper`, `KlipperScreen`, `moonraker-obico` y `moonraker`. Crowsnest y Sonar no aparecieron en esa lista de servicios activos.\n\n## Configuración de impresora observada
 
 En `~/printer_data/config/` hay un `printer.cfg` activo, varias copias históricas y configuraciones auxiliares que mencionan ADXL, Eddy, MMU, Sonar, Obico y otras funciones. La mera presencia de estos archivos no demuestra que esos componentes estén instalados ni activos en la Ender 2 Pro.
 
