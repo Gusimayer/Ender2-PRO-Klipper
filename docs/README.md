@@ -16,7 +16,8 @@
 ## Configuración
 - [Configuración de impresora: requisitos de validación](configuration/README.md)
 
-## Mantenimiento\n- [Actualizador de firmware Bookworm/Trixie](maintenance/actualizador.md)
+## Mantenimiento
+- [Actualizador de firmware Bookworm/Trixie](maintenance/actualizador.md)
 - [Política de actualizaciones](maintenance/actualizaciones.md)
 - [Adaptación de la arquitectura del proyecto Ender 3 V2](maintenance/reutilizacion-ender3-v2.md)
 - [Copias de seguridad y privacidad](maintenance/seguridad-backups.md)
@@ -31,4 +32,4 @@ Desde la raíz del repositorio:
 bash scripts/menu.sh
 ```
 
-El menú permite navegar por la documentación, ejecutar un diagnóstico de solo lectura y crear backups bajo confirmación. No incluye todavía un actualizador de firmware: se habilitará cuando la revisión de placa y los perfiles MCU estén validados.
+El menú permite navegar por la documentación, ejecutar un diagnóstico de solo lectura, crear backups y abrir el actualizador de firmware. El actualizador admite Debian 12 Bookworm y Debian 13 Trixie; su primera ejecución en esta impresora queda pendiente de validar los perfiles y el estado de los backups.
