@@ -23,7 +23,7 @@ El script comprueba la integridad gzip, la estructura tar y genera un checksum S
 
 Este backup no es una imagen completa del sistema: no incluye /etc, paquetes instalados, kernel, bootloader ni todos los archivos del sistema. Tampoco equivale a una prueba de restauración.
 
-Para cambios de firmware o sistema se preparará además un backup privilegiado específico, que incluya ejecutable MCU, unidades systemd y configuración de arranque. No ejecutar flasheos ni actualizaciones importantes basándose únicamente en el backup de usuario.
+Para cambios de firmware o sistema, el repositorio incluye un backup privilegiado adicional:\n\n```bash\ncd ~/Ender2-PRO-Klipper\nsudo bash scripts/backup_system.sh\n```\n\nRequiere que existan las rutas críticas que comprueba el script. Incluye el ejecutable MCU, servicios systemd y configuración del sistema/arranque que esté disponible. No ejecutarlo como prueba sin revisar el espacio libre. No realizar flasheos ni actualizaciones importantes basándose únicamente en el backup de usuario.
 
 ## Privacidad
 
