@@ -16,7 +16,7 @@
 ## Configuración
 - [Configuración de impresora: requisitos de validación](configuration/README.md)
 
-## Mantenimiento
+## Mantenimiento\n- [Actualizador de firmware Bookworm/Trixie](maintenance/actualizador.md)
 - [Política de actualizaciones](maintenance/actualizaciones.md)
 - [Adaptación de la arquitectura del proyecto Ender 3 V2](maintenance/reutilizacion-ender3-v2.md)
 - [Copias de seguridad y privacidad](maintenance/seguridad-backups.md)
