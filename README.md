@@ -20,7 +20,7 @@ Crear una instalación reproducible, mantenible y documentada, aprovechando los 
 | Kernel | 6.6.66-vendor-sunxi64 | Confirmado |
 | Arquitectura | arm64 | Confirmada |
 
-La cadena USB observada fue `usb-Klipper_stm32g0b1xx_340036001750425938323120-if00`. Esto identifica el tipo de MCU anunciado por Klipper, pero no demuestra por sí solo todos los parámetros de compilación (bootloader, reloj, interfaz y offsets).
+La cadena USB observada fue `usb-Klipper_stm32g0b1xx_<identificador>-if00`. Esto identifica el tipo de MCU anunciado por Klipper, pero no demuestra por sí solo todos los parámetros de compilación (bootloader, reloj, interfaz y offsets).
 
 ## Software observado
 
