@@ -12,10 +12,10 @@ Fecha de referencia: 21-12-2026. Fuente: información de terminal facilitada por
 | Base Debian | Debian GNU/Linux 12 | Confirmado |
 | Kernel | `6.6.66-vendor-sunxi64` | `uname -a` |
 | Arquitectura | `arm64` / `aarch64` | Confirmado |
-| Hostname | `MANTA-E3EZ` | Salida del sistema |
+| Hostname | Omitido en la documentación pública | Dato local no necesario para el proyecto |
 | Placa de impresora | BIGTREETECH Manta E3EZ | Declarada por el propietario; revisión física pendiente |
 | MCU principal | STM32G0B1 | Identificador USB de Klipper |
-| Enlace serie MCU | `/dev/serial/by-id/usb-Klipper_stm32g0b1xx_340036001750425938323120-if00` | Confirmado en inventario |
+| Enlace serie MCU | `/dev/serial/by-id/usb-Klipper_stm32g0b1xx_<identificador>-if00` | Confirmado; el número de serie se omite por privacidad |
 
 La salida de `cat /proc/device-tree/model` llegó concatenada con el prompt del terminal y no permite registrar con seguridad el valor literal. El identificador compatible confirma el CB1.
 
@@ -46,9 +46,9 @@ El árbol de Klipper contiene archivos locales MMU sin seguimiento:
 - `klippy/extras/mmu_sensors.py`
 - `klippy/extras/mmu_servo.py`
 
-Moonraker reportó `v0.13.0-699-gc707dd192-dirty`. Estos archivos deben tratarse como trabajo local que hay que preservar. No ejecutar `git pull`, `git reset`, `git clean`, rebase, cambio de rama ni reinstalación de Klipper hasta obtener una copia y determinar su procedencia y uso.
+Moonraker reportó para Klipper `v0.13.0-699-gc707dd192-dirty`. Estos archivos deben tratarse como trabajo local que hay que preservar. No ejecutar `git pull`, `git reset`, `git clean`, rebase, cambio de rama ni reinstalación de Klipper hasta obtener una copia y determinar su procedencia y uso.
 
-## Servicios y etiquetas heredadas
+## Segunda comprobación de servicios (21-12-2026)\n\nEl diagnóstico del repositorio confirmó que los servicios principales están activos: `klipper`, `klipper-mcu`, `moonraker`, `KlipperScreen` y `moonraker-obico`. Moonraker devolvió `state: ready`.\n\nSe detectaron dos servicios auxiliares que requieren decisión/diagnóstico:\n\n| Servicio | Estado systemd | Interpretación pendiente |\n|---|---|---|\n| `crowsnest` | `failed`, habilitado | Su unidad está configurada para iniciar, pero falló en el arranque/ejecución. No asumir que sea un problema de cámara sin revisar `systemctl status` y el journal. |\n| `sonar` | `inactive`, habilitado | Está habilitado para inicio, pero no se está ejecutando. Confirmar si esta impresora utiliza realmente el componente Sonar antes de activarlo. |\n\nNo se han reiniciado ni modificado estos servicios.\n\n## Repositorios auxiliares observados\n\n| Repositorio | Versión / commit | Estado |\n|---|---|---|\n| Moonraker | `v0.11.0-11-g73e8d79` / `73e8d797660c157ba5740820bef4238c5537e731` | `master` sincronizada con `origin/master`; dos archivos MMU sin seguimiento. |\n| Mainsail config | `v1.2.1-1-gff3869a` / `ff3869a621db17ce3ef660adbbd3fa321995ac42` | `master` sincronizada con `origin/master`. |\n| Crowsnest | `v4.2.0-1-gcf936da` / `cf936dabdcf6a3d1eb0138d8eea9044745b40db6` | `master` sincronizada con `origin/master`; servicio `failed`. |\n| KlipperScreen | `v0.4.8-60-gc198419f` / `c198419fc4ee55380e9a2c1c6b5011d83feed531` | `master` sincronizada con `origin/master`; servicio activo. |\n\nMoonraker contiene también archivos locales MMU sin seguimiento:\n\n- `moonraker/components/mmu_server.py`\n- `moonraker/components/timelapse.py`\n\nNo limpiar ni reemplazar estos archivos hasta determinar su procedencia y dependencias.\n\n## Servicios y etiquetas heredadas
 
 Las descripciones systemd mostradas fueron `Klipper 3D Printer Firmware SV1` y `API Server for Klipper SV1`. Esas cadenas pueden ser etiquetas heredadas de una instalación anterior y no demuestran el modelo de impresora que está configurado. No cambiarlas hasta revisar las unidades en `/etc/systemd/system/` y la configuración activa.
 
@@ -68,7 +68,7 @@ Antes de publicar una configuración limpia se debe revisar:
 
 No subir los archivos actuales completos al repositorio público: pueden contener identificadores, rutas personales, credenciales u otros datos privados.
 
-## Datos pendientes
+## Incidencias y comprobaciones pendientes\n\n- Diagnosticar por qué `crowsnest.service` aparece `failed`. Consultar estado extendido y journal del arranque actual; no reiniciar todavía ni asumir que haya cámara conectada.\n- Confirmar si Sonar se utiliza en esta impresora; el servicio aparece `inactive` pero `enabled`.\n- Determinar si los módulos MMU locales de Klipper y Moonraker pertenecen a una integración activa y qué componentes los requieren.\n\n## Datos pendientes
 
 - Revisión física y serigrafía de la Manta E3EZ.
 - Evidencia de las opciones de compilación vigentes de STM32G0B1.
