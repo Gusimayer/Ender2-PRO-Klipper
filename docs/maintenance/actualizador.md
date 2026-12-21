@@ -136,11 +136,11 @@ El script no reinicia el CB1.
 
 ## Estado actual de Klipper y los módulos Happy Hare/MMU
 
-La captura de esta instalación muestra Klipper en commit `c707dd19214709dc23684b254a68e3bf69e4cfb3`, rama `master`, 148 commits por detrás de upstream y ocho entradas locales MMU sin seguimiento. El propietario ha confirmado que el MMU y Happy Hare ya no se utilizan en esta impresora.
+El propietario confirmó que anteriormente utilizaba MMU/Happy Hare, pero que ya no lo usa en esta impresora. La captura de esta instalación muestra Klipper en commit `c707dd19214709dc23684b254a68e3bf69e4cfb3`, rama `master`, 148 commits por detrás de upstream y ocho entradas locales MMU sin seguimiento. El propietario ha confirmado que el MMU y Happy Hare ya no se utilizan en esta impresora.
 
-El gestor de firmware tolera exclusivamente esas rutas MMU conocidas, porque son archivos Python auxiliares no incluidos en el worktree Git aislado usado para compilar las MCU. Cualquier otro archivo no versionado o modificación de archivos versionados detiene el proceso.
+El gestor de firmware tolera exclusivamente esas rutas MMU conocidas, porque son archivos Python auxiliares no incluidos en el worktree Git aislado usado para compilar las MCU. Cualquier otro archivo no versionado o modificación de archivos versionados detiene el proceso. Esta excepción es deliberada y limitada a los restos Happy Hare ya identificados; no significa que el actualizador instale ni utilice MMU.
 
-No se borran ni mueven los módulos MMU. Se conservan en su ubicación actual hasta disponer de los dos backups y verificar que `printer.cfg` y sus includes no los requieren. La retirada definitiva de esos restos es una tarea de mantenimiento separada.
+No se borran ni mueven los módulos MMU. Se conservan en su ubicación actual hasta disponer de los dos backups y verificar que `printer.cfg` y sus includes no los requieren. Después se podrán archivar fuera de los repositorios activos o retirar en una tarea de limpieza separada; no forman parte del proceso de actualización de firmware.
 
 Moonraker también tiene archivos locales sin seguimiento `mmu_server.py` y `timelapse.py`. No se tocan aquí. El segundo podría estar asociado a funciones de timelapse y requiere una comprobación separada.
 
