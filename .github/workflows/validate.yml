@@ -21,3 +21,10 @@ jobs:
           bash -n scripts/backup.sh
           bash -n scripts/backup_system.sh
           bash -n scripts/menu.sh
+          bash -n scripts/update_system.sh
+          bash -n scripts/firmware_manager.sh
+          bash -n scripts/flash_manta_dfu.sh
+          bash -n scripts/install_cb1_mcu.sh
+          bash -n tests/test_platform_detection.sh
+      - name: Test Debian platform detection
+        run: bash tests/test_platform_detection.sh
