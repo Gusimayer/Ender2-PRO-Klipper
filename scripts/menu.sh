@@ -20,6 +20,7 @@ DOC_TITLES=(
     "COPIAS DE SEGURIDAD"
     "CONFIGURACIÓN DE IMPRESORA"
     "RECUPERACIÓN"
+    "GUÍA DEL ACTUALIZADOR DE FIRMWARE"
 )
 DOC_PATHS=(
     "README.md"
@@ -33,6 +34,7 @@ DOC_PATHS=(
     "docs/maintenance/seguridad-backups.md"
     "docs/configuration/README.md"
     "docs/recovery/README.md"
+    "docs/maintenance/actualizador.md"
 )
 
 pause() {
@@ -152,12 +154,13 @@ while true; do
   9) Copias de seguridad
   10) Configuración de impresora
   11) Recuperación
+  12) Guía del actualizador de firmware
 
   UTILIDADES
-  12) Diagnóstico de solo lectura
-  13) Crear backup privado de usuario
-  14) Crear backup privilegiado de sistema
-  15) Actualizador de firmware (Manta + CB1)
+  13) Diagnóstico de solo lectura
+  14) Crear backup privado de usuario
+  15) Crear backup privilegiado de sistema
+  16) Actualizador de firmware (Manta + CB1)
 
   0) Salir
 ========================================================
@@ -177,10 +180,11 @@ MENU
         9) show_doc 8 ;;
         10) show_doc 9 ;;
         11) show_doc 10 ;;
-        12) run_diagnostic ;;
-        13) run_user_backup ;;
-        14) run_system_backup ;;
-        15) run_firmware_updater ;;
+        12) show_doc 11 ;;
+        13) run_diagnostic ;;
+        14) run_user_backup ;;
+        15) run_system_backup ;;
+        16) run_firmware_updater ;;
         0) echo "Hasta pronto."; exit 0 ;;
         *) echo "Opción no válida."; pause ;;
     esac
