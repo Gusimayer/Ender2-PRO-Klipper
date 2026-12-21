@@ -249,6 +249,10 @@ flash() {
     printf 'Log: %s\n' "$flash_log"
 }
 
+if [[ $# -eq 1 && ( "$1" == "--help" || "$1" == "-h" ) ]]; then
+    usage
+    exit 0
+fi
 [[ $# -eq 2 ]] || { usage; exit 2; }
 MODE="$1"
 ARTIFACT="$2"
