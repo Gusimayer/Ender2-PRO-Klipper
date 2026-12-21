@@ -75,8 +75,8 @@ NAV
         printf 'Acción: '
         read -r choice
         case "${choice,,}" in
-            n) (( index + 1 < total )) && ((index += 1)) || { echo "Ya estás en el último apartado."; pause; } ;;
-            p) (( index > 0 )) && ((index -= 1)) || { echo "Ya estás en el primer apartado."; pause; } ;;
+            n) if (( index + 1 < total )); then index=$((index + 1)); else echo "Ya estás en el último apartado."; pause; fi ;;
+            p) if (( index > 0 )); then index=$((index - 1)); else echo "Ya estás en el primer apartado."; pause; fi ;;
             h) index=0 ;;
             m|q) return 0 ;;
             *) echo "Opción no válida."; pause ;;
