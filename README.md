@@ -58,7 +58,7 @@ La plataforma inicial admitida por este proyecto es **Debian 12 Bookworm sobre A
 
 El diagnóstico no instala paquetes, no descarga código, no reinicia servicios, no modifica archivos y no flashea firmware.
 
-El actualizador de firmware puede abrirse desde el menú (opción 15) o directamente:
+El actualizador de firmware puede abrirse desde el menú (opción 16) o directamente:
 
 ```bash
 bash scripts/update_system.sh --check-platform
