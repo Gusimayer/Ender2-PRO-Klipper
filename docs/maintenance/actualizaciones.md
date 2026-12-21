@@ -17,7 +17,7 @@ Una actualización de una capa no autoriza a actualizar las demás.
 
 ## Bookworm
 
-Bookworm es la plataforma de referencia inicial de este proyecto. Los scripts deberán detectar la distribución y comprobar dependencias antes de ejecutar acciones. Nunca se debe quitar la comprobación de plataforma de un script sin añadir pruebas de compatibilidad para la nueva plataforma.
+Bookworm es la plataforma de referencia real de este proyecto. `scripts/update_system.sh` admite Debian 12 Bookworm y Debian 13 Trixie, comprueba el identificador de versión y valida el CB1 ARM64 antes de cualquier operación. GitHub Actions incluye pruebas que aceptan Bookworm/Trixie y rechazan otras distribuciones.
 
 ## Trixie
 
