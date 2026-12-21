@@ -63,6 +63,7 @@ Uso:
   bash scripts/update_system.sh                 # abrir menú interactivo
   bash scripts/update_system.sh --menu
   bash scripts/update_system.sh --check-platform
+  bash scripts/update_system.sh --check-platform
   bash scripts/update_system.sh --check
   bash scripts/update_system.sh --update         # avanzar una fase
   bash scripts/update_system.sh --update-all     # ciclo completo supervisado
