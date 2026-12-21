@@ -7,7 +7,7 @@
 - [Inventario del sistema CB1 / Manta E3EZ](hardware/inventario-sistema.md)
 - [Perfiles MCU de referencia para Manta E3EZ y CB1](hardware/manta-e3ez-perfiles.md)
 
-## Instalación y software
+## Diagnósticos\n- [Informe de diagnóstico del 21-12-2026](diagnosticos/2026-12-21.md)\n\n## Instalación y software
 - [Línea base Bookworm y estrategia Trixie](installation/linea-base.md)
 
 ## Configuración
