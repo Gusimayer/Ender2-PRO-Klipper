@@ -10,7 +10,8 @@ Este repositorio es el manual técnico de la impresora tal como está montada: e
 
 | Quiero… | Abre esta sección |
 |---|---|
-| Aprender desde cero, paso a paso | [Ruta de aprendizaje](docs/aprendizaje/README.md) · [Glosario técnico](docs/aprendizaje/glosario.md) |\n| Entender cómo funciona toda la impresora | [Arquitectura: las tripas del sistema](docs/architecture/README.md) |
+| Aprender desde cero, paso a paso | [Ruta de aprendizaje](docs/aprendizaje/README.md) · [Glosario técnico](docs/aprendizaje/glosario.md) |
+| Entender cómo funciona toda la impresora | [Arquitectura: las tripas del sistema](docs/architecture/README.md) |
 | Saber qué placas, procesadores y firmware tengo | [Inventario real de hardware y software](docs/hardware/inventario-sistema.md) |
 | Entender los servicios que se ejecutan en el CB1 | [Arquitectura y servicios](docs/architecture/README.md#servicios-del-cb1) |
 | Entender los dos firmware MCU y sus perfiles | [Perfiles Manta y CB1](docs/hardware/manta-e3ez-perfiles.md) |
@@ -20,7 +21,13 @@ Este repositorio es el manual técnico de la impresora tal como está montada: e
 | Diagnosticar o recuperar la impresora | [Diagnóstico](docs/diagnosticos/2026-12-21.md) · [Recuperación](docs/recovery/README.md) |
 | Consultar todos los documentos | [Índice general](docs/README.md) |
 
-## Una guía para aprender desde cero\n\nLa documentación está pensada para que alguien que empieza pueda comprender la máquina sin conocimientos previos. Cada tema explica primero la idea, después muestra dónde aparece en esta impresora y, por último, enseña cómo observarla sin modificar el sistema.\n\nEmpieza por la [ruta de aprendizaje](docs/aprendizaje/README.md) y consulta el [glosario](docs/aprendizaje/glosario.md) cuando aparezca un término nuevo. Las operaciones de movimiento, calentamiento, cableado y actualización requieren supervisión adulta.\n\n## La máquina, en una mirada
+## Una guía para aprender desde cero
+
+La documentación está pensada para que alguien que empieza pueda comprender la máquina sin conocimientos previos. Cada tema explica primero la idea, después muestra dónde aparece en esta impresora y, por último, enseña cómo observarla sin modificar el sistema.
+
+Empieza por la [ruta de aprendizaje](docs/aprendizaje/README.md) y consulta el [glosario](docs/aprendizaje/glosario.md) cuando aparezca un término nuevo. Las operaciones de movimiento, calentamiento, cableado y actualización requieren supervisión adulta.
+
+## La máquina, en una mirada
 
 | Capa | Componente instalado | Función |
 |---|---|---|

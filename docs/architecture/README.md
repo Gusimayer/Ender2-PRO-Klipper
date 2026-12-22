@@ -2,7 +2,9 @@
 
 [Inicio](../../README.md) · [Índice general](../README.md) · [Inventario real](../hardware/inventario-sistema.md) · [Actualizaciones](../maintenance/actualizaciones.md)
 
-Esta página explica la función de cada pieza y el recorrido de una orden de impresión. La idea es que el propietario entienda qué hace cada componente, qué depende de qué y dónde debe mirar cuando algo falla.\n\n**¿Empiezas desde cero?** Recorre primero la [ruta de aprendizaje](../aprendizaje/README.md) y usa el [glosario](../aprendizaje/glosario.md) como diccionario.
+Esta página explica la función de cada pieza y el recorrido de una orden de impresión. La idea es que el propietario entienda qué hace cada componente, qué depende de qué y dónde debe mirar cuando algo falla.
+
+**¿Empiezas desde cero?** Recorre primero la [ruta de aprendizaje](../aprendizaje/README.md) y usa el [glosario](../aprendizaje/glosario.md) como diccionario.
 
 ## 1. Vista general
 
@@ -151,7 +153,10 @@ No publiques printer.cfg ni backups completos sin revisarlos: pueden incluir tok
 
 **Todavía dependiente de inspección local o física:** revisión exacta de PCB Manta, modelo de drivers instalados, asignación real de cada conector/pin, termistores, sondas, sensores adicionales, límites mecánicos y periféricos auxiliares. La existencia de una sección en un archivo no demuestra que el dispositivo esté conectado.
 
-## 8. Para continuar\n\n- [Ruta de aprendizaje](../aprendizaje/README.md)\n- [Glosario técnico](../aprendizaje/glosario.md)
+## 8. Para continuar
+
+- [Ruta de aprendizaje](../aprendizaje/README.md)
+- [Glosario técnico](../aprendizaje/glosario.md)
 
 - [Inventario y versiones de esta unidad](../hardware/inventario-sistema.md)
 - [Configuración de los dos perfiles MCU](../hardware/manta-e3ez-perfiles.md)

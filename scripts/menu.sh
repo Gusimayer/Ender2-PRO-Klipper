@@ -11,6 +11,8 @@ cd "$ROOT_DIR"
 DOC_TITLES=(
     "GUÍA PRINCIPAL"
     "ÍNDICE DE DOCUMENTACIÓN"
+    "RUTA DE APRENDIZAJE — DESDE CERO"
+    "GLOSARIO TÉCNICO"
     "ARQUITECTURA: CÓMO FUNCIONA LA MÁQUINA"
     "INVENTARIO DE HARDWARE Y SOFTWARE"
     "PERFILES MCU — MANTA E3EZ + CB1"
@@ -27,6 +29,8 @@ DOC_TITLES=(
 DOC_PATHS=(
     "README.md"
     "docs/README.md"
+    "docs/aprendizaje/README.md"
+    "docs/aprendizaje/glosario.md"
     "docs/architecture/README.md"
     "docs/hardware/inventario-sistema.md"
     "docs/hardware/manta-e3ez-perfiles.md"
@@ -173,28 +177,30 @@ while true; do
   CONOCE LA MÁQUINA
   1) Guía principal
   2) Índice de documentación
-  3) Arquitectura: cómo funciona la máquina
-  4) Inventario de hardware y software
-  5) Perfiles MCU — Manta E3EZ + CB1
-  6) Línea base de software
-  7) Configuración de la impresora
+  3) Ruta de aprendizaje — desde cero
+  4) Glosario técnico
+  5) Arquitectura: cómo funciona la máquina
+  6) Inventario de hardware y software
+  7) Perfiles MCU — Manta E3EZ + CB1
+  8) Línea base de software
+  9) Configuración de la impresora
 
   MANTENIMIENTO Y ACTUALIZACIONES
-  8) Actualización manual desde Mainsail
-  9) Política de actualizaciones
-  10) Actualizador supervisado de firmware
+  10) Actualización manual desde Mainsail
+  11) Política de actualizaciones
+  12) Actualizador supervisado de firmware
 
   COPIAS, DIAGNÓSTICO Y RECUPERACIÓN
-  11) Copias de seguridad
-  12) Diagnóstico histórico
-  13) Recuperación
-  14) Plan de trabajo
+  13) Copias de seguridad
+  14) Diagnóstico histórico
+  15) Recuperación
+  16) Plan de trabajo
 
   UTILIDADES
-  15) Diagnóstico de solo lectura
-  16) Crear backup privado de usuario
-  17) Crear backup privilegiado de sistema
-  18) Actualizador de firmware (Manta + CB1)
+  17) Diagnóstico de solo lectura
+  18) Crear backup privado de usuario
+  19) Crear backup privilegiado de sistema
+  20) Actualizador de firmware (Manta + CB1)
 
   0) Salir
 ========================================================
@@ -217,10 +223,12 @@ MENU
         12) show_doc 11 ;;
         13) show_doc 12 ;;
         14) show_doc 13 ;;
-        15) run_diagnostic ;;
-        16) run_user_backup ;;
-        17) run_system_backup ;;
-        18) run_firmware_updater ;;
+        15) show_doc 14 ;;
+        16) show_doc 15 ;;
+        17) run_diagnostic ;;
+        18) run_user_backup ;;
+        19) run_system_backup ;;
+        20) run_firmware_updater ;;
         0) echo "Hasta pronto."; exit 0 ;;
         *) echo "Opción no válida."; pause ;;
     esac

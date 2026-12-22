@@ -4,7 +4,12 @@
 
 Esta documentación está organizada para que el propietario pueda empezar por entender la máquina y, después, mantenerla sin confundir las distintas capas de software y firmware.
 
-## 1. Aprende desde cero\n\n- [Ruta de aprendizaje paso a paso](aprendizaje/README.md)\n- [Glosario técnico](aprendizaje/glosario.md)\n\n## 2. Conoce la máquina
+## 1. Aprende desde cero
+
+- [Ruta de aprendizaje paso a paso](aprendizaje/README.md)
+- [Glosario técnico](aprendizaje/glosario.md)
+
+## 2. Conoce la máquina
 
 - [Arquitectura: cómo funciona Ender 2 Pro + Manta E3EZ + CB1](architecture/README.md)
 - [Inventario de hardware y software realmente instalado](hardware/inventario-sistema.md)
