@@ -11,7 +11,7 @@ Este plan separa lo ya probado en la máquina de las tareas que todavía necesit
 - [x] Registrar estado inicial de Klipper y módulos locales no versionados.
 - [x] Crear diagnóstico de solo lectura.
 - [x] Crear backup de usuario y backup privilegiado con SHA256.
-- [x] Mantener backups externos y archivos de rollback de firmware.
+- [x] Conservar los binarios de rollback de firmware tras la instalación.\n- [ ] Copiar las copias de seguridad más recientes y sus SHA256 fuera del CB1 y verificarlas en otro equipo.
 - [x] Documentar la arquitectura funcional y los límites de lo que está confirmado.
 
 ## Fase 2 — Firmware reproducible
