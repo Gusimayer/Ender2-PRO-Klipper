@@ -120,10 +120,13 @@ El firmware no es lo mismo que Klipper Host. El Host es el coordinador que se ej
 ### Prueba de observación
 
 ~~~bash
-bash scripts/firmware_manager.sh --status
+git -C ~/klipper describe --always --tags
+git -C ~/klipper rev-parse --short HEAD
+ls -l ~/klipper-firmware/profiles
+find ~/klipper-firmware/artifacts -maxdepth 2 -name manifest.txt -print
 ~~~
 
-Este comando consulta los perfiles y artefactos gestionados por el proyecto. No flashea ni instala firmware.
+Estos comandos muestran la versión y el commit de Klipper y localizan los perfiles y manifiestos de compilación. Solo consultan nombres y datos; no construyen ni instalan firmware.
 
 **Comprueba que lo has entendido:** ¿Qué diferencia hay entre compilar un firmware e instalarlo? ¿Por qué se compilan los dos perfiles por separado? ¿Por qué se usa el mismo commit de Klipper Host?
 
