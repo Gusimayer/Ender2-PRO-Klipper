@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # Menú de navegación y utilidades para Ender 2 Pro Klipper.
-# Las operaciones sobre el sistema se ejecutan solo cuando el usuario las elige.
+# Permite abrir cualquier documento por número y saltar entre índice e inicio.
 #
 set -Eeuo pipefail
 
@@ -9,41 +9,45 @@ ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
 DOC_TITLES=(
-    "INICIO / README"
+    "GUÍA PRINCIPAL"
     "ÍNDICE DE DOCUMENTACIÓN"
-    "PLAN DE TRABAJO"
-    "INVENTARIO DE HARDWARE Y SISTEMA"
-    "MANTA E3EZ — PERFILES MCU"
+    "ARQUITECTURA: CÓMO FUNCIONA LA MÁQUINA"
+    "INVENTARIO DE HARDWARE Y SOFTWARE"
+    "PERFILES MCU — MANTA E3EZ + CB1"
     "LÍNEA BASE DE SOFTWARE"
+    "CONFIGURACIÓN DE LA IMPRESORA"
+    "ACTUALIZACIÓN MANUAL DESDE MAINSAIL"
     "POLÍTICA DE ACTUALIZACIONES"
-    "REUTILIZACIÓN DEL PROYECTO ENDER 3 V2"
+    "ACTUALIZADOR SUPERVISADO DE FIRMWARE"
     "COPIAS DE SEGURIDAD"
-    "CONFIGURACIÓN DE IMPRESORA"
+    "DIAGNÓSTICO HISTÓRICO"
     "RECUPERACIÓN"
-    "GUÍA DEL ACTUALIZADOR DE FIRMWARE"
+    "PLAN DE TRABAJO"
 )
 DOC_PATHS=(
     "README.md"
     "docs/README.md"
-    "docs/PLAN.md"
+    "docs/architecture/README.md"
     "docs/hardware/inventario-sistema.md"
     "docs/hardware/manta-e3ez-perfiles.md"
     "docs/installation/linea-base.md"
-    "docs/maintenance/actualizaciones.md"
-    "docs/maintenance/reutilizacion-ender3-v2.md"
-    "docs/maintenance/seguridad-backups.md"
     "docs/configuration/README.md"
-    "docs/recovery/README.md"
+    "docs/maintenance/actualizacion-manual.md"
+    "docs/maintenance/actualizaciones.md"
     "docs/maintenance/actualizador.md"
+    "docs/maintenance/seguridad-backups.md"
+    "docs/diagnosticos/2026-12-21.md"
+    "docs/recovery/README.md"
+    "docs/PLAN.md"
 )
 
 pause() {
     printf '\nPulsa Intro para volver al menú principal...'
-    read -r _
+    read -r _ || true
 }
 
 confirm_action() {
-    local phrase="$1"
+    local phrase="$1" answer
     printf '\nPara confirmar, escribe exactamente: %s\n> ' "$phrase"
     read -r answer
     [[ "$answer" == "$phrase" ]]
@@ -52,7 +56,7 @@ confirm_action() {
 show_doc() {
     local index="$1"
     local total="${#DOC_PATHS[@]}"
-    local choice path
+    local choice target path
 
     while (( index >= 0 && index < total )); do
         path="${DOC_PATHS[$index]}"
@@ -67,21 +71,44 @@ show_doc() {
                 cat "$ROOT_DIR/$path"
             fi
         else
-            printf 'Documento aún no disponible: %s\n' "$path"
+            printf 'Documento no disponible: %s\n' "$path"
         fi
 
         cat <<'NAV'
-[N] Siguiente apartado    [P] Apartado anterior
-[H] Home / inicio         [M] Menú principal
+[N] Siguiente   [P] Anterior   [I] Índice general
+[H] Inicio      [J] Saltar a un número   [M] Menú principal
+También puedes escribir directamente el número del documento.
 NAV
         printf 'Acción: '
-        read -r choice
+        read -r choice || return 0
         case "${choice,,}" in
-            n) if (( index + 1 < total )); then index=$((index + 1)); else echo "Ya estás en el último apartado."; pause; fi ;;
-            p) if (( index > 0 )); then index=$((index - 1)); else echo "Ya estás en el primer apartado."; pause; fi ;;
+            n)
+                if (( index + 1 < total )); then index=$((index + 1)); else echo "Ya estás en el último documento."; pause; fi
+                ;;
+            p)
+                if (( index > 0 )); then index=$((index - 1)); else echo "Ya estás en el primer documento."; pause; fi
+                ;;
+            i) index=1 ;;
             h) index=0 ;;
+            j)
+                printf 'Número del documento (1-%s): ' "$total"
+                read -r target || return 0
+                if [[ "$target" =~ ^[0-9]+$ ]] && (( target >= 1 && target <= total )); then
+                    index=$((target - 1))
+                else
+                    echo "Número fuera de rango."
+                    pause
+                fi
+                ;;
             m|q) return 0 ;;
-            *) echo "Opción no válida."; pause ;;
+            *)
+                if [[ "$choice" =~ ^[0-9]+$ ]] && (( choice >= 1 && choice <= total )); then
+                    index=$((choice - 1))
+                else
+                    echo "Opción no válida."
+                    pause
+                fi
+                ;;
         esac
     done
 }
@@ -116,6 +143,7 @@ El actualizador programa exclusivamente:
 
 No actualiza Debian/Armbian, kernel ni Klipper Host/Moonraker/frontends.
 Las operaciones requieren impresora en reposo, backups y confirmaciones.
+Consulta primero la documentación de actualización si es la primera vez.
 NOTICE
     bash "$ROOT_DIR/scripts/update_system.sh"
     pause
@@ -142,31 +170,37 @@ while true; do
 ========================================================
   CREALITY ENDER 2 PRO — KLIPPER / MANTA E3EZ + CB1
 ========================================================
-  DOCUMENTACIÓN
-  1) Inicio / README
+  CONOCE LA MÁQUINA
+  1) Guía principal
   2) Índice de documentación
-  3) Plan de trabajo
-  4) Inventario de hardware y sistema
-  5) Manta E3EZ — perfiles MCU de referencia
+  3) Arquitectura: cómo funciona la máquina
+  4) Inventario de hardware y software
+  5) Perfiles MCU — Manta E3EZ + CB1
   6) Línea base de software
-  7) Política de actualizaciones
-  8) Reutilización del proyecto Ender 3 V2
-  9) Copias de seguridad
-  10) Configuración de impresora
-  11) Recuperación
-  12) Guía del actualizador de firmware
+  7) Configuración de la impresora
+
+  MANTENIMIENTO Y ACTUALIZACIONES
+  8) Actualización manual desde Mainsail
+  9) Política de actualizaciones
+  10) Actualizador supervisado de firmware
+
+  COPIAS, DIAGNÓSTICO Y RECUPERACIÓN
+  11) Copias de seguridad
+  12) Diagnóstico histórico
+  13) Recuperación
+  14) Plan de trabajo
 
   UTILIDADES
-  13) Diagnóstico de solo lectura
-  14) Crear backup privado de usuario
-  15) Crear backup privilegiado de sistema
-  16) Actualizador de firmware (Manta + CB1)
+  15) Diagnóstico de solo lectura
+  16) Crear backup privado de usuario
+  17) Crear backup privilegiado de sistema
+  18) Actualizador de firmware (Manta + CB1)
 
   0) Salir
 ========================================================
 MENU
     printf 'Selecciona una opción: '
-    read -r choice
+    read -r choice || exit 0
 
     case "$choice" in
         1) show_doc 0 ;;
@@ -181,10 +215,12 @@ MENU
         10) show_doc 9 ;;
         11) show_doc 10 ;;
         12) show_doc 11 ;;
-        13) run_diagnostic ;;
-        14) run_user_backup ;;
-        15) run_system_backup ;;
-        16) run_firmware_updater ;;
+        13) show_doc 12 ;;
+        14) show_doc 13 ;;
+        15) run_diagnostic ;;
+        16) run_user_backup ;;
+        17) run_system_backup ;;
+        18) run_firmware_updater ;;
         0) echo "Hasta pronto."; exit 0 ;;
         *) echo "Opción no válida."; pause ;;
     esac
