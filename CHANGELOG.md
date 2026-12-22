@@ -1,4 +1,4 @@
-# Historial de cambios
+# Historial de cambios\n\n## 2026-12-22 — ampliación didáctica\n\n- Añadida una ruta de aprendizaje por etapas, con ejercicios de observación de solo lectura y preguntas de comprensión.\n- Añadido un glosario técnico con explicaciones sencillas y relacionadas con esta máquina.\n- Incorporadas reglas claras de seguridad para distinguir exploración, tareas acompañadas y operaciones reservadas a personal responsable.\n- Ampliados los enlaces de navegación y el menú de terminal para acceder a la ruta de aprendizaje y al glosario.\n
 
 ## 2026-12-22
 
