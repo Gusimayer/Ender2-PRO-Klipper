@@ -1,111 +1,117 @@
-# Inventario de hardware y sistema
+# Inventario real de hardware y software
 
-Fecha de referencia: 21-12-2026. Fuente: información de terminal facilitada por el propietario.
+[Inicio](../../README.md) · [Índice](../README.md) · [Arquitectura](../architecture/README.md) · [Perfiles MCU](manta-e3ez-perfiles.md)
 
-## Identidad de la plataforma host
+**Estado actualizado: 22-12-2026.** Esta página describe el estado resultante del ciclo de actualización y de las comprobaciones funcionales realizadas por el propietario. El informe del 21-12-2026 se conserva como diagnóstico histórico, no como versión actual.
 
-| Campo | Valor | Evidencia |
+## 1. Hardware identificado
+
+| Elemento | Identificación | Estado / evidencia |
 |---|---|---|
-| SBC | BIGTREETECH CB1 | `/proc/device-tree/compatible` |
-| Device Tree compatible | `bigtreetech,cb1` / `allwinner,sun50i-h616` | Confirmado |
-| Sistema | Armbian 26.5.1 Bookworm | `/etc/os-release` |
-| Base Debian | Debian GNU/Linux 12 | Confirmado |
-| Kernel | `6.6.66-vendor-sunxi64` | `uname -a` |
-| Arquitectura | `arm64` / `aarch64` | Confirmado |
-| Hostname | Omitido en la documentación pública | Dato local no necesario para el proyecto |
-| Placa de impresora | BIGTREETECH Manta E3EZ | Declarada por el propietario; revisión física pendiente |
-| MCU principal | STM32G0B1 | Identificador USB de Klipper |
-| Enlace serie MCU | `/dev/serial/by-id/usb-Klipper_stm32g0b1xx_<identificador>-if00` | Confirmado; el número de serie se omite por privacidad |
+| Impresora | Creality Ender 2 Pro | Modelo de esta instalación |
+| Placa controladora | BIGTREETECH Manta E3EZ | Confirmada por el propietario; revisión física exacta no registrada |
+| Ordenador SBC | BIGTREETECH CB1 | Confirmado por Device Tree |
+| SoC del CB1 | Allwinner H616 / sun50i-h616 | Device Tree compatible |
+| MCU de la Manta | STM32G0B1 | Identificador USB Klipper y perfil compilado |
+| Enlace Manta–CB1 | USB serie Klipper / USB DFU | Comunicación verificada |
+| MCU Linux CB1 | Proceso klipper-mcu en AArch64 | Servicio instalado y verificado |
 
-El diagnóstico posterior leyó correctamente el modelo Device Tree: `BigTreeTech CB1`. El identificador compatible confirma `bigtreetech,cb1` y `allwinner,sun50i-h616`.
+El enlace USB se documenta sin el número de serie completo por privacidad. El sistema lo identifica por un nombre que empieza por usb-Klipper_stm32g0b1xx.
 
-## Estado de Klipper y servicios
+## 2. Sistema operativo y kernel
 
-| Componente | Dato observado | Estado |
+| Campo | Valor verificado |
+|---|---|
+| Distribución | Armbian 26.11.9 |
+| Base | Debian 12 Bookworm |
+| Arquitectura | arm64 / aarch64 |
+| Kernel | 6.6.66-vendor-sunxi64 |
+| Device Tree model | BigTreeTech CB1 |
+| Compatible | bigtreetech,cb1 · allwinner,sun50i-h616 |
+
+No se ha realizado una migración a Debian 13 Trixie. El actualizador reconoce Bookworm y Trixie, pero la instalación de esta máquina sigue en Bookworm.
+
+## 3. Klipper y firmware después de la actualización
+
+| Componente | Versión / configuración | Resultado |
 |---|---|---|
-| Klipper | `v0.13.0-699-gc707dd192` | En ejecución; árbol local modificado |
-| Commit Klipper | `c707dd19214709dc23684b254a68e3bf69e4cfb3` | 2026-06-14 |
-| Rama | `master` | 148 commits por detrás de `origin/master` |
-| Moonraker | API local en puerto 7125 | En ejecución |
-| Estado de impresora | `ready` | Confirmado por `/printer/info` |
-| Mainsail | 2.20.0 | Identificado en el log de Moonraker |
-| KlipperScreen | `v0.4.8-60-gc198419f` | Identificado en el log de Moonraker |
-| Moonraker Obico | Servicio activo | Confirmado |
-| MCU Linux | `klipper-mcu.service` activo | Confirmado |
+| Klipper Host | v0.14.0-17-g9ef7a5b01 | En ejecución |
+| Commit Klipper | 9ef7a5b018ce7e5c35ea1a5f25ffe332d9bf9247 | Referencia común de compilación |
+| Manta MCU | STM32G0B1 · bootloader 8 KiB · cristal 8 MHz · USB PA11/PA12 | Compilada, flasheada y reenumerada |
+| CB1 MCU | Linux Process · 50 MHz · USB VID 0x1d50 / PID 0x614e · serie 12345 | Compilada e instalada |
+| Moonraker | API local en 127.0.0.1:7125 | READY confirmado |
+| Mainsail | Interfaz operativa | Comprobada por el propietario |
 
-El `git status` mostrado no indicó modificaciones versionadas ni cambios en staging, pero sí varios archivos MMU sin seguimiento. La versión que informa Moonraker lleva el sufijo `-dirty`; conviene revisar cómo se calcula esa versión antes de interpretar el estado como una modificación de código ya versionado.
+Moonraker había mostrado la versión de Klipper con sufijo -dirty. La causa conocida son archivos locales antiguos de Happy Hare/MMU sin seguimiento en el árbol Klipper. El gestor tolera exclusivamente las rutas identificadas; no limpia ni elimina esos archivos. No interpretar automáticamente -dirty como una modificación de código versionado.
 
-El propietario ha confirmado que anteriormente utilizaba MMU/Happy Hare, pero que ya no utiliza ese sistema en esta impresora. Por tanto, las entradas MMU sin seguimiento que aparecen a continuación se consideran restos locales de esa instalación anterior. Aun así, antes de archivarlas o eliminarlas hay que verificar que `printer.cfg` y sus includes no las carguen y conservar una copia de seguridad.\n\nEl árbol de Klipper contiene archivos locales MMU sin seguimiento:
+## 4. Servicios principales
 
-- `klippy/extras/mmu/`
-- `klippy/extras/mmu_encoder.py`
-- `klippy/extras/mmu_espooler.py`
-- `klippy/extras/mmu_led_effect.py`
-- `klippy/extras/mmu_leds.py`
-- `klippy/extras/mmu_machine.py`
-- `klippy/extras/mmu_sensors.py`
-- `klippy/extras/mmu_servo.py`
+Después de instalar ambos firmware, el instalador confirmó Klipper READY. El propietario comprobó Mainsail, sensores y funcionamiento el 22-12-2026.
 
-Moonraker reportó para Klipper `v0.13.0-699-gc707dd192-dirty`. Estos archivos deben tratarse como trabajo local que hay que preservar. No ejecutar `git pull`, `git reset`, `git clean`, rebase, cambio de rama ni reinstalación de Klipper hasta obtener una copia y determinar su procedencia y uso.
-
-## Segunda comprobación de servicios (21-12-2026)
-
-El diagnóstico del repositorio confirmó que los servicios principales están activos: `klipper`, `klipper-mcu`, `moonraker`, `KlipperScreen` y `moonraker-obico`. Moonraker devolvió `state: ready`.
-
-Se detectaron dos servicios auxiliares que requieren decisión/diagnóstico:
-
-| Servicio | Estado systemd | Interpretación pendiente |
+| Servicio | Función | Estado confirmado en el ciclo |
 |---|---|---|
-| `crowsnest` | `failed`, habilitado | Su unidad está configurada para iniciar, pero falló en el arranque/ejecución. No asumir que sea un problema de cámara sin revisar `systemctl status` y el journal. |
-| `sonar` | `inactive`, habilitado | Está habilitado para inicio, pero no se está ejecutando. Confirmar si esta impresora utiliza realmente el componente Sonar antes de activarlo. |
+| klipper.service | Klipper Host | active / READY |
+| klipper-mcu.service | MCU Linux del CB1 | active |
+| moonraker.service | API de Klipper | active / READY |
 
-No se han reiniciado ni modificado estos servicios.
+Servicios complementarios registrados en el diagnóstico anterior:
 
-## Repositorios auxiliares observados
-
-| Repositorio | Versión / commit | Estado |
+| Componente | Última observación disponible | Nota |
 |---|---|---|
-| Moonraker | `v0.11.0-11-g73e8d79` / `73e8d797660c157ba5740820bef4238c5537e731` | `master` sincronizada con `origin/master`; dos archivos MMU sin seguimiento. |
-| Mainsail config | `v1.2.1-1-gff3869a` / `ff3869a621db17ce3ef660adbbd3fa321995ac42` | `master` sincronizada con `origin/master`. |
-| Crowsnest | `v4.2.0-1-gcf936da` / `cf936dabdcf6a3d1eb0138d8eea9044745b40db6` | `master` sincronizada con `origin/master`; servicio `failed`. |
-| KlipperScreen | `v0.4.8-60-gc198419f` / `c198419fc4ee55380e9a2c1c6b5011d83feed531` | `master` sincronizada con `origin/master`; servicio activo. |
+| KlipperScreen | active/enabled en el diagnóstico inicial | Volver a consultar para estado actual |
+| moonraker-obico | active/enabled en el diagnóstico inicial | Volver a consultar para estado actual |
+| crowsnest | failed/enabled el 21-12-2026 | Incidencia pendiente de nuevo diagnóstico |
+| sonar | inactive/enabled el 21-12-2026 | Confirmar si realmente se utiliza |
 
-Moonraker contiene también archivos locales MMU sin seguimiento:
+Comprobar el estado real en cualquier momento:
 
-- `moonraker/components/mmu_server.py`
-- `moonraker/components/timelapse.py`
+~~~bash
+systemctl is-active klipper klipper-mcu moonraker
+systemctl --no-pager --full status crowsnest sonar KlipperScreen moonraker-obico
+~~~
 
-No limpiar ni reemplazar estos archivos hasta obtener los backups y comprobar los includes activos. El propietario confirma que Happy Hare/MMU ya no se utiliza en esta impresora.
+Un componente auxiliar inactivo no debe activarse a ciegas: primero hay que confirmar si la impresora dispone del hardware o función correspondiente.
 
-## Servicios y etiquetas heredadas
+## 5. Planificación de tiempo real
 
-Las descripciones systemd mostradas fueron `Klipper 3D Printer Firmware SV1` y `API Server for Klipper SV1`. Esas cadenas pueden ser etiquetas heredadas de una instalación anterior y no demuestran el modelo de impresora que está configurado. No cambiarlas hasta revisar las unidades en `/etc/systemd/system/` y la configuración activa.
+Configuración del kernel observada:
+- CONFIG_RT_GROUP_SCHED=y.
+- kernel.sched_rt_runtime_us=-1.
+- Ajuste persistente en /etc/sysctl.d/10-disable-rt-group-limit.conf.
+- SCHED_FIFO comprobado disponible durante la instalación del MCU Linux.
 
-## Configuración de impresora observada
+Este ajuste se conserva porque sin él klipper-mcu fallaba al establecer la planificación de tiempo real. El valor -1 elimina el límite global de ancho de banda RT y tiene un riesgo de monopolización de CPU ante una tarea RT defectuosa. Consulta [la explicación técnica](../architecture/README.md#tiempo-real-por-qué-existe-el-ajuste-rt).
 
-En `~/printer_data/config/` hay un `printer.cfg` activo, varias copias históricas y configuraciones auxiliares que mencionan ADXL, Eddy, MMU, Sonar, Obico y otras funciones. La mera presencia de estos archivos no demuestra que esos componentes estén instalados ni activos en la Ender 2 Pro.
+## 6. Artefactos y trazabilidad del último ciclo
 
-Antes de publicar una configuración limpia se debe revisar:
-1. `printer.cfg` activo y todos sus [include].
-2. Modelo y revisión exactos de la Manta.
-3. Motores, drivers, sensores, finales de carrera y cableado.
-4. Hotend, termistores, cama y límites térmicos.
-5. Dimensiones, recorrido y sentido de movimiento.
-6. Sondas y periféricos realmente instalados.
+Los artefactos viven localmente en el CB1; no se suben al repositorio público.
 
-No subir los archivos actuales completos al repositorio público: pueden contener identificadores, rutas personales, credenciales u otros datos privados.
+| Elemento | Dato |
+|---|---|
+| Commit de origen | 9ef7a5b018ce7e5c35ea1a5f25ffe332d9bf9247 |
+| Manta SHA256 | 24aba4e774a8fb93cd9c10520f7b558c791028655d99bcd2bcabaafbc43b59c3 |
+| CB1 SHA256 | 8456e3c39b27a0606697a6b7a22d3524e7bc9bd568c440a7cb431521aa69d617 |
+| Estado final del ciclo | COMPLETE |
+| Resultado operativo | Klipper READY; pruebas funcionales confirmadas |
 
-## Incidencias y comprobaciones pendientes
+Rutas base locales:
+- Perfiles: ~/klipper-firmware/profiles/
+- Worktrees: ~/klipper-firmware/worktrees/
+- Artefactos y manifiestos: ~/klipper-firmware/artifacts/
+- Estado del ciclo: ~/klipper-firmware/update-state/phase
+- Logs: ~/klipper-firmware/update-logs/
 
-- Diagnosticar por qué `crowsnest.service` aparece `failed`. Consultar estado extendido y journal del arranque actual; no reiniciar todavía ni asumir que haya cámara conectada.
-- Confirmar si Sonar se utiliza en esta impresora; el servicio aparece `inactive` pero `enabled`.
-- Determinar si los módulos MMU locales de Klipper y Moonraker pertenecen a una integración activa y qué componentes los requieren.
+Los binarios previos y las copias de seguridad permanecen en el CB1 y deben conservarse hasta tener varias impresiones satisfactorias y copias externas verificadas.
 
-## Datos pendientes
+## 7. Datos que no deben suponerse
 
-- Revisión física y serigrafía de la Manta E3EZ.
-- Evidencia de las opciones de compilación vigentes de STM32G0B1.
-- Configuración de Klipper del modelo Ender 2 Pro, validada componente por componente.
-- Identificación de la versión y método de instalación de Armbian.
-- Confirmar si Crowsnest, ADXL345, Eddy, Sonar, MMU y otros periféricos están conectados a esta impresora o son restos de otra configuración.
-- Confirmar la versión instalada de Moonraker desde su repositorio Git y Mainsail desde su despliegue.
+Aún requieren inspección física o lectura de la configuración activa:
+- Revisión exacta de la PCB Manta E3EZ.
+- Modelo y configuración de cada driver de motor.
+- Correspondencia entre conectores, pines y ejes.
+- Modelo de termistores, cartucho calefactor y límites térmicos.
+- Finales de carrera, sonda y sensores realmente conectados.
+- Ventiladores y periféricos auxiliares.
+- Recorrido, dimensiones y límites mecánicos.
+
+No publicar el printer.cfg completo ni los directorios privados de printer_data. Para auditar la configuración se revisan localmente printer.cfg y todos sus includes, eliminando secretos antes de compartir fragmentos.

@@ -1,217 +1,163 @@
-# Actualizador automático de firmware — Ender 2 Pro / Manta E3EZ + CB1
+# Actualizador supervisado de firmware — Manta E3EZ + CB1
 
-## Alcance
+[Inicio](../../README.md) · [Índice](../README.md) · [Perfiles MCU](../hardware/manta-e3ez-perfiles.md) · [Guía manual](actualizacion-manual.md) · [Backups](seguridad-backups.md) · [Recuperación](../recovery/README.md)
 
-`scripts/update_system.sh` es el actualizador de firmware de las dos MCU:
+## 1. Qué hace y qué no hace
 
-1. STM32G0B1 de la BIGTREETECH Manta E3EZ, mediante USB DFU.
-2. MCU Linux Process del BIGTREETECH CB1, sustituyendo `/usr/local/bin/klipper_mcu` de forma transaccional.
+El actualizador principal es scripts/update_system.sh. Compila y actualiza exclusivamente:
 
-El script acepta **Debian 12 Bookworm y Debian 13 Trixie** sobre CB1 ARM64. Bookworm es la plataforma real de esta Ender 2 Pro.
+1. La MCU STM32G0B1 de la Manta E3EZ mediante USB DFU.
+2. La MCU Linux del CB1, sustituyendo de forma transaccional /usr/local/bin/klipper_mcu.
 
-Este actualizador **no** actualiza:
-- Klipper Host (código Python).
-- Moonraker.
-- Mainsail.
-- KlipperScreen.
-- Crowsnest, Obico u otros clientes.
-- Paquetes Debian/Armbian, kernel, Device Tree, U-Boot o bootloader.
+No actualiza Klipper Host, Moonraker, Mainsail, KlipperScreen, Crowsnest, Obico, Armbian, Debian, paquetes APT, kernel, Device Tree ni U-Boot. Las aplicaciones se actualizan desde Mainsail Update Manager; el sistema operativo se mantiene por separado.
 
-Esos componentes se revisan por separado desde Mainsail > Update Manager. No se debe confundir la actualización de las MCU con una actualización del sistema operativo.
+Admite Debian 12 Bookworm y Debian 13 Trixie en CB1 ARM64. Esta máquina funciona actualmente con Armbian 26.11.9 / Bookworm.
 
-## Requisitos
+## 2. Cómo protege la instalación
 
-- BIGTREETECH CB1 identificado por Device Tree.
-- Arquitectura ARM64.
-- Una única MCU serie Klipper `usb-Klipper_stm32g0b1xx...`.
-- Servicios `klipper`, `klipper-mcu` y `moonraker` activos.
-- Moonraker indica `ready`.
-- Estado de impresión inequívocamente inactivo (`standby`, `complete` o `cancelled`).
-- Al menos 1 GiB libre en `/`.
-- `dpkg --audit` sin errores pendientes.
-- El kernel permite probar `SCHED_FIFO`; el script comprueba la política y la restaura.
-- Alimentación estable y supervisión presencial.
+Antes de programar firmware, el proceso:
+- Comprueba CB1, arquitectura, distribución y presencia única de la MCU STM32G0B1.
+- Exige klipper, klipper-mcu y moonraker activos, Moonraker READY e impresora inactiva.
+- Verifica espacio libre, estado de dpkg y el requisito SCHED_FIFO.
+- Crea un backup de usuario y un backup privilegiado de sistema.
+- Compila en worktrees aislados basados en el commit exacto de Klipper Host.
+- Migra el perfil con make olddefconfig y valida las opciones críticas.
+- Archiva cada artefacto con manifiesto y SHA256.
+- Solicita confirmaciones textuales antes de escribir.
+- Comprueba la recuperación de Klipper y conserva el rollback del ejecutable CB1.
 
-No ejecutar el actualizador como root. Conéctate por SSH con el usuario normal del CB1 (en la instalación de referencia, `biqu`).
+El script se ejecuta como usuario normal, no antepongas sudo al comando completo. Solo los pasos privilegiados internos usan sudo.
 
-## Primeras comprobaciones
+## 3. Flujo de actualización
 
-Desde la raíz del repositorio:
+~~~text
+START
+  │
+  ├─ backups de usuario y sistema + preflight
+  ▼
+FIRMWARE_PREPARED
+  │
+  ├─ compilar y validar Manta
+  ▼
+MANTA_DFU_PENDING
+  │
+  ├─ confirmación FLASH MANTA DFU
+  ├─ detener Klipper temporalmente
+  ├─ programar STM32G0B1 por USB DFU
+  └─ reconexión USB + Moonraker READY
+  ▼
+MANTA_VERIFIED
+  │
+  ├─ pausa para revisar Mainsail
+  ├─ compilar CB1 Linux MCU
+  ├─ conservar binario anterior y SHA256
+  ├─ confirmación INSTALAR CB1 MCU
+  └─ instalar y verificar READY
+  ▼
+COMPLETE
+~~~
 
-```bash
+Las fases se guardan en ~/klipper-firmware/update-state/phase. No edites ni borres ese archivo para intentar saltarte una etapa. Si una fase falla, conserva la salida y el log antes de repetir operaciones.
+
+## 4. Uso desde el menú
+
+~~~bash
+cd ~/Ender2-PRO-Klipper
+bash scripts/menu.sh
+~~~
+
+Selecciona el apartado de actualización de firmware. El actualizador abre su propio menú:
+1. Primero ejecuta la comprobación previa (opción 2).
+2. Si pasa, vuelve al menú y elige actualizar firmware (opción 1).
+3. Lee cada confirmación y no dejes la impresora sin supervisión.
+4. Cuando la Manta vuelva a READY, revisa Mainsail antes de continuar con el CB1.
+
+## 5. Uso por terminal
+
+Comprobaciones de solo lectura:
+
+~~~bash
+cd ~/Ender2-PRO-Klipper
 bash scripts/update_system.sh --check-platform
 bash scripts/update_system.sh --check
-```
+~~~
 
-Ambas órdenes son de solo lectura. La primera verifica Debian 12/13, Device Tree, arquitectura y presencia única de STM32G0B1. La segunda añade comprobaciones de servicios, estado READY, impresión inactiva, paquetes pendientes de configurar y espacio.
+Ciclo completo supervisado, con confirmaciones:
 
-Para abrir el menú:
-
-```bash
-bash scripts/update_system.sh
-```
-
-O desde el menú principal del proyecto, selecciona la opción 16.
-
-## Flujo supervisado
-
-La opción 1 del menú ejecuta el ciclo completo. También se puede llamar con:
-
-```bash
+~~~bash
 bash scripts/update_system.sh --update-all
-```
+~~~
 
-El procedimiento guarda su fase en `~/klipper-firmware/update-state/phase`. No edites ni borres ese estado manualmente.
+Avance controlado por fases: ejecuta la orden y vuelve a ejecutarla después de revisar cada resultado:
 
-### 1. Copias de seguridad
+~~~bash
+bash scripts/update_system.sh --update
+~~~
 
-Antes de compilar o programar, el script ejecuta:
-- `scripts/backup.sh` como usuario normal.
-- `scripts/backup_system.sh` mediante sudo.
+El modo por fases es el recomendado cuando quieres inspeccionar cada artefacto y cada estado antes de avanzar. El modo --update-all sigue requiriendo confirmaciones y pausas de seguridad; no es una actualización desatendida.
 
-Comprueba ambos resultados y conserva las copias fuera del CB1. El backup de sistema exige al menos 1 GiB libre y comprueba rutas críticas. Los archivos contienen configuraciones privadas: no subirlos a GitHub.
+## 6. Perfiles de compilación
 
-### 2. Perfiles de firmware
+Los perfiles se almacenan en ~/klipper-firmware/profiles/ y los worktrees en ~/klipper-firmware/worktrees/. Los ajustes validados están documentados en [Perfiles Manta y CB1](../hardware/manta-e3ez-perfiles.md).
 
-El gestor `scripts/firmware_manager.sh` utiliza worktrees aislados basados en el commit exacto del Klipper instalado. No modifica `~/klipper` ni actualiza el host.
+El gestor toma el commit de ~/klipper como fuente. No actualiza Klipper Host ni escribe en su directorio. Tras una actualización del Host, el gestor detecta el nuevo commit, migra el .config del perfil y valida sus opciones antes de compilar.
 
-Los perfiles son independientes:
+## 7. Confirmaciones que protegen operaciones
 
-| Perfil | Opciones validadas por el gestor |
-|---|---|
-| Manta | STM32G0B1, bootloader 8 KiB, cristal externo 8 MHz, USB PA11/PA12 |
-| CB1 | Linux Process, 50 MHz, USB VID 0x1d50, PID 0x614e, serie USB 12345 |
+La escritura de la Manta exige introducir exactamente:
 
-El perfil CB1 reutiliza `~/migration-backup/klipper/.config` si existe. Si no existe, abre `make menuconfig` para crear uno nuevo.
-
-No cambies los parámetros por intuición. Guarda y sal de menuconfig; el gestor valida las opciones antes de conservar el perfil. El firmware se compila y guarda con manifiesto y SHA256. Compilar no equivale a flashear.
-
-### 3. Manta por USB DFU
-
-Antes de escribir comprueba:
-- artefacto `current` del perfil Manta;
-- manifiesto, configuración y SHA256;
-- coincidencia entre el commit compilado y el Klipper activo;
-- identidad única del puerto serie;
-- servicios y estado de impresión.
-
-El script solicita la confirmación exacta:
-
-```text
+~~~text
 FLASH MANTA DFU
-```
+~~~
 
-La Manta se programa por USB DFU usando el método de Klipper. Klipper se detiene temporalmente para liberar el puerto y se vuelve a iniciar. Después se espera a la reenumeración USB y a que Moonraker confirme READY.
+La sustitución del ejecutable Linux exige:
 
-No se programa la MCU Linux CB1 hasta completar esta verificación.
-
-### 4. Pausa de verificación
-
-El proceso se detiene para revisar Mainsail. Cuando muestre READY y la Manta esté conectada, confirma:
-
-```text
-MANTA VERIFICADA
-```
-
-Si no estás seguro, no confirmes. El ciclo puede reanudarse desde la fase guardada.
-
-### 5. Requisito SCHED_FIFO en kernels Armbian con RT_GROUP_SCHED
-
-Algunos kernels Armbian para CB1 se compilan con `CONFIG_RT_GROUP_SCHED=y`. En esa configuración, el servicio `klipper-mcu` puede fallar con:
-
-```text
-Got error -1 in sched_setscheduler: (1)Operation not permitted
-```
-
-Comprueba la configuración del kernel y el valor efectivo:
-
-```bash
-zgrep CONFIG_RT_GROUP_SCHED /proc/config.gz
-cat /proc/sys/kernel/sched_rt_runtime_us
-```
-
-Si el kernel muestra `CONFIG_RT_GROUP_SCHED=y`, primero prueba el ajuste temporal:
-
-```bash
-sudo sysctl -w kernel.sched_rt_runtime_us=-1
-sudo systemctl restart klipper-mcu
-```
-
-Confirma que `klipper-mcu` queda activo y que Moonraker vuelve a `ready`. Solo después de validar la solución, hazla persistente:
-
-```bash
-echo "kernel.sched_rt_runtime_us = -1" | sudo tee /etc/sysctl.d/10-disable-rt-group-limit.conf
-sudo sysctl -p /etc/sysctl.d/10-disable-rt-group-limit.conf
-```
-
-Este ajuste desactiva el límite global de ancho de banda de tareas RT (el valor `-1` significa sin límite). Puede permitir que una tarea RT descontrolada monopolice CPU; úsalo únicamente cuando se haya confirmado que el límite del kernel impide arrancar la MCU Linux de Klipper. El actualizador exige que el valor esté activo y que el archivo persistente exista antes de sustituir `klipper_mcu`.
-
-### 6. MCU Linux del CB1
-
-El gestor compila `klipper.elf` en el perfil Linux y archiva el ejecutable con SHA256. El instalador:
-- comprueba ELF ARM64 y dependencias;
-- conserva el binario anterior y su checksum;
-- solicita confirmación;
-- detiene temporalmente `klipper` y `klipper-mcu`;
-- sustituye el ejecutable atómicamente;
-- restaura el binario anterior si se produce un error;
-- vuelve a iniciar servicios y exige READY.
-
-La confirmación solicitada es:
-
-```text
+~~~text
 INSTALAR CB1 MCU
-```
+~~~
 
-El script no reinicia el CB1.
+En el ciclo completo puede solicitarse también la confirmación MANTA VERIFICADA después de revisar Mainsail.
 
-## Estado actual de Klipper y los módulos Happy Hare/MMU
+Si no estás seguro, cancela. El estado de la fase se conserva para continuar después de revisar el problema.
 
-El propietario confirmó que anteriormente utilizaba MMU/Happy Hare, pero que ya no lo usa en esta impresora. La captura de esta instalación muestra Klipper en commit `c707dd19214709dc23684b254a68e3bf69e4cfb3`, rama `master`, 148 commits por detrás de upstream y ocho entradas locales MMU sin seguimiento. El propietario ha confirmado que el MMU y Happy Hare ya no se utilizan en esta impresora.
+## 8. El caso DFU get_status
 
-El gestor de firmware tolera exclusivamente esas rutas MMU conocidas, porque son archivos Python auxiliares no incluidos en el worktree Git aislado usado para compilar las MCU. Cualquier otro archivo no versionado o modificación de archivos versionados detiene el proceso. Esta excepción es deliberada y limitada a los restos Happy Hare ya identificados; no significa que el actualizador instale ni utilice MMU.
+En el ciclo completado de esta impresora, dfu-util mostró Error during download get_status después de Download done y File downloaded successfully. El script no aceptó el mensaje de manera aislada: verificó que la Manta volvió a enumerarse por USB, que Moonraker informó READY y que la impresora seguía inactiva.
 
-No se borran ni mueven los módulos MMU. Se conservan en su ubicación actual hasta disponer de los dos backups y verificar que `printer.cfg` y sus includes no los requieren. Después se podrán archivar fuera de los repositorios activos o retirar en una tarea de limpieza separada; no forman parte del proceso de actualización de firmware.
+El actualizador incluye una recuperación de estado específica para un intento interrumpido:
 
-Moonraker también tiene archivos locales sin seguimiento `mmu_server.py` y `timelapse.py`. No se tocan aquí. El segundo podría estar asociado a funciones de timelapse y requiere una comprobación separada.
-
-## Recuperación si DFU se interrumpe
-
-Si el estado queda como `MANTA_DFU_FLASHING`, **no vuelvas a ejecutar el flasheo ni repitas la opción 1 a ciegas**.
-
-1. Comprueba Mainsail y el estado de Klipper.
-2. Conserva el log de `~/klipper-firmware/update-logs/`.
-3. Si el log demuestra que la descarga se completó, la Manta reenumeró y Klipper volvió a READY, utiliza:
-
-```bash
+~~~bash
 bash scripts/update_system.sh --recover-manta-dfu /ruta/al/log-dfu.log
-```
+~~~
 
-El comando valida la evidencia, vuelve a comprobar el estado y solicita:
+Solo se debe utilizar cuando la fase guardada sea MANTA_DFU_FLASHING y el log realmente demuestre la descarga completa. Este comando no repite la escritura. No ignores otros errores DFU ni repitas el flasheo a ciegas.
 
-```text
-MANTA DFU RECUPERADO
-```
+## 9. Estado verificado en esta máquina
 
-No repite la escritura de firmware. Si no se puede demostrar la descarga y la recuperación, detente y revisa el log antes de cualquier intervención.
+Ciclo completado el 21-12-2026:
 
-## Diagnóstico y perfiles
+| Comprobación | Resultado |
+|---|---|
+| Klipper Host | v0.14.0-17-g9ef7a5b01 |
+| Commit | 9ef7a5b018ce7e5c35ea1a5f25ffe332d9bf9247 |
+| Firmware Manta | Compilado, DFU completado y reenumeración verificada |
+| MCU Linux CB1 | Instalación transaccional completada |
+| SCHED_FIFO | Disponible |
+| kernel.sched_rt_runtime_us | -1 y persistente |
+| Moonraker | READY |
+| Fase | COMPLETE |
+| Reinicio del CB1 | No realizado por el actualizador |
 
-```bash
-bash scripts/firmware_manager.sh --status
-bash scripts/update_system.sh --check
-```
+El propietario comprobó Mainsail, sensores y funcionamiento el 22-12-2026. Los hashes de ambos artefactos están en el inventario y en la página de perfiles.
 
-La primera orden muestra los perfiles y artefactos actuales. La segunda comprueba el estado de la impresora sin modificarla.
+## 10. Después de actualizar
 
-## Validación posterior
-
-Tras completar el ciclo, comprobar en Mainsail:
+Comprueba en Mainsail:
 - Klipper READY y ambas MCU conectadas.
 - Temperaturas y sensores.
-- BLTouch o sonda, si está instalada.
-- Homing y movimientos lentos supervisados.
+- Finales de carrera y sonda, si están instalados.
+- Homing y movimientos lentos supervisados, con la máquina despejada.
 - Ventiladores y calentadores.
-- Una impresión de prueba supervisada.
+- Una impresión de prueba observada.
 
-La actualización de firmware no sustituye la validación funcional de la impresora.
+Conserva backups, logs, manifiestos y binarios de rollback hasta tener varias impresiones sin incidencias. Consulta [Recuperación](../recovery/README.md) antes de manipular manualmente un ejecutable o repetir un flasheo.

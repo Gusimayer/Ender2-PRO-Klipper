@@ -1,113 +1,76 @@
-# Creality Ender 2 Pro — Klipper sobre BIGTREETECH Manta E3EZ + CB1
+# Creality Ender 2 Pro — guía técnica y mantenimiento
 
-Documentación y herramientas de mantenimiento para una Creality Ender 2 Pro con BIGTREETECH Manta E3EZ y BIGTREETECH CB1.
+**BIGTREETECH Manta E3EZ + CB1 · Klipper 0.14 · Armbian / Debian 12**
 
-> **Estado del proyecto (21-12-2026):** fase de inventario y preparación documental. El sistema comunicado utiliza Armbian 26.5.1 sobre Debian 12 Bookworm, kernel 6.6.66-vendor-sunxi64 y arquitectura ARM64. Klipper está en ejecución y Moonraker informa `ready`. La identificación exacta de la revisión de placa, el perfil de compilación de ambas MCU y la configuración mecánica/electrónica de la Ender 2 Pro aún deben validarse antes de habilitar operaciones de firmware.
+Este repositorio es el manual técnico de la impresora tal como está montada: explica qué hardware tiene, qué software se ejecuta en cada pieza, cómo se comunican los componentes y cómo mantenerlos. No es solamente un diario de instalación ni una colección de comandos.
 
-## Objetivo
+> **Estado verificado: 22-12-2026.** La Manta E3EZ y la MCU Linux del CB1 se actualizaron al commit Klipper **9ef7a5b018ce7e5c35ea1a5f25ffe332d9bf9247**. Klipper volvió a READY y el propietario confirmó el funcionamiento de Mainsail, sensores y pruebas funcionales.
 
-Crear una instalación reproducible, mantenible y documentada, aprovechando los procedimientos ya probados en el proyecto Ender 3 V2 / Manta E3EZ + CB1, sin copiar configuraciones de máquina que no estén verificadas para la Ender 2 Pro.
+## Empieza por lo que necesitas
 
-## Hardware de referencia
+| Quiero… | Abre esta sección |
+|---|---|
+| Entender cómo funciona toda la impresora | [Arquitectura: las tripas del sistema](docs/architecture/README.md) |
+| Saber qué placas, procesadores y firmware tengo | [Inventario real de hardware y software](docs/hardware/inventario-sistema.md) |
+| Entender los servicios que se ejecutan en el CB1 | [Arquitectura y servicios](docs/architecture/README.md#servicios-del-cb1) |
+| Entender los dos firmware MCU y sus perfiles | [Perfiles Manta y CB1](docs/hardware/manta-e3ez-perfiles.md) |
+| Actualizar Klipper, Moonraker o Mainsail manualmente | [Actualización manual desde Mainsail](docs/maintenance/actualizacion-manual.md) |
+| Actualizar automáticamente las dos MCU | [Actualizador supervisado de firmware](docs/maintenance/actualizador.md) |
+| Hacer una copia de seguridad | [Backups y privacidad](docs/maintenance/seguridad-backups.md) |
+| Diagnosticar o recuperar la impresora | [Diagnóstico](docs/diagnosticos/2026-12-21.md) · [Recuperación](docs/recovery/README.md) |
+| Consultar todos los documentos | [Índice general](docs/README.md) |
 
-| Elemento | Información | Estado |
+## La máquina, en una mirada
+
+| Capa | Componente instalado | Función |
 |---|---|---|
-| Impresora | Creality Ender 2 Pro | Modelo objetivo; configuración pendiente de inspección |
-| Placa | BIGTREETECH Manta E3EZ | Declarada por el propietario; revisión física pendiente |
-| SBC | BIGTREETECH CB1 | Confirmado por Device Tree |
-| MCU principal | STM32G0B1 | Identificada por el enlace USB Klipper |
-| Sistema | Armbian 26.5.1 / Debian 12 Bookworm | Confirmado |
-| Kernel | 6.6.66-vendor-sunxi64 | Confirmado |
-| Arquitectura | arm64 | Confirmada |
+| Ordenador de la impresora | BIGTREETECH CB1, ARM64 | Ejecuta el sistema operativo y los servicios de Klipper |
+| Sistema operativo | Armbian 26.11.9 basado en Debian 12 Bookworm | Proporciona Linux, controladores y servicios |
+| Kernel | 6.6.66-vendor-sunxi64 | Gestiona CPU, memoria, USB, GPIO y planificación |
+| Firmware principal de movimiento | STM32G0B1 de la Manta E3EZ | Controla en tiempo real las señales y entradas/salidas conectadas a la placa |
+| MCU Linux | Proceso klipper-mcu en el CB1 | Segundo endpoint MCU de Klipper implementado por software en Linux |
+| Control de impresión | Klipper Host + Moonraker | Interpreta órdenes, coordina las MCU y expone la API |
+| Interfaz web | Mainsail | Permite manejar la impresora desde el navegador |
 
-La cadena USB observada fue `usb-Klipper_stm32g0b1xx_<identificador>-if00`. Esto identifica el tipo de MCU anunciado por Klipper, pero no demuestra por sí solo todos los parámetros de compilación (bootloader, reloj, interfaz y offsets).
+Los detalles de cableado, pines, drivers y periféricos deben consultarse en la configuración privada de la máquina y comprobarse físicamente. El repositorio no publica credenciales ni un printer.cfg completo.
 
-## Software observado
+## Dos tipos de actualización distintos
 
-- Klipper: `v0.13.0-699-gc707dd192`.
-- Commit local: `c707dd19214709dc23684b254a68e3bf69e4cfb3`, fechado 2026-06-14.
-- El repositorio `~/klipper` estaba en `master`, 148 commits por detrás de `origin/master` cuando se tomó el inventario.
-- Hay archivos MMU sin seguimiento en `~/klipper/klippy/extras/`; Moonraker informa `v0.13.0-699-gc707dd192-dirty`.
-- Klipper y Moonraker estaban activos; Moonraker devolvió `state: ready`.
-- Mainsail 2.20.0 y KlipperScreen `v0.4.8-60-gc198419f` fueron identificados en el log de Moonraker.
-- También se observó `moonraker-obico.service` activo.
+**Actualización manual de aplicaciones:** desde Mainsail → Update Manager se revisan y actualizan, por separado, Klipper Host, Moonraker, Mainsail y los componentes que realmente se utilicen. Después de actualizar Klipper Host, hay que comprobar si las MCU necesitan firmware compilado para ese mismo commit.
 
-**No se ha actualizado ni modificado el Klipper instalado.** Los archivos MMU locales deben preservarse e identificarse antes de cualquier operación Git. No ejecutar `git pull`, `git reset`, `git clean`, actualización de firmware ni migración de sistema como parte de este inventario.
+**Actualización de firmware de las MCU:** el actualizador de este proyecto compila y programa la Manta STM32G0B1 y el ejecutable MCU Linux del CB1 desde el commit que está instalado en Klipper Host. Genera backups, manifiestos y SHA256, exige confirmaciones y verifica READY. No actualiza Debian, Armbian, el kernel, Klipper Host, Moonraker ni Mainsail.
 
-## Sistema operativo y estrategia de versiones
+## Acceso desde el CB1
 
-La plataforma inicial admitida por este proyecto es **Debian 12 Bookworm sobre Armbian**, correspondiente a la instalación existente. El proyecto se diseñará para poder incorporar Debian 13 Trixie como plataforma validada independiente.
+Menú interactivo de documentación y mantenimiento:
 
-- No se fuerza la migración Bookworm → Trixie.
-- No se sustituye el kernel vendor de Armbian por el kernel genérico de Debian.
-- Las actualizaciones del sistema operativo se mantienen separadas de las actualizaciones de Klipper y del firmware MCU.
-- La compatibilidad con Trixie solo se declarará después de probar instalación, servicios, acceso a MCU, planificación en tiempo real y periféricos en CB1.
-
-## Primeros pasos
-
-1. Lee [el inventario del sistema](docs/hardware/inventario-sistema.md).
-2. Revisa [la línea base de software](docs/installation/linea-base.md).
-3. Consulta [la política de actualizaciones](docs/maintenance/actualizaciones.md).
-4. Consulta el [plan de trabajo](docs/PLAN.md).
-5. Ejecuta el diagnóstico de solo lectura:
-
-   ```bash
-   cd ~/Ender2-PRO-Klipper
-   bash scripts/diagnostico.sh
-   ```
-
-El diagnóstico no instala paquetes, no descarga código, no reinicia servicios, no modifica archivos y no flashea firmware.
-
-El actualizador de firmware puede abrirse desde el menú (opción 16) o directamente:
-
-```bash
-bash scripts/update_system.sh --check-platform
-bash scripts/update_system.sh --check
-bash scripts/update_system.sh
-```
-
-Actualiza únicamente las MCU Manta STM32G0B1 y CB1; no actualiza Debian, kernel ni Klipper Host. Consulta la [guía del actualizador](docs/maintenance/actualizador.md).
-
-Para abrir el menú interactivo de documentación y utilidades:
-
-```bash
+~~~bash
 cd ~/Ender2-PRO-Klipper
 bash scripts/menu.sh
-```
+~~~
 
-Para crear un backup privado de los árboles de usuario (incluye archivos MMU locales sin seguimiento):
+Comprobaciones del actualizador que no modifican el sistema:
 
-```bash
-bash scripts/backup.sh
-```
+~~~bash
+bash scripts/update_system.sh --check-platform
+bash scripts/update_system.sh --check
+~~~
 
-El backup puede contener credenciales y datos privados. Se guarda localmente con permisos restringidos; cópialo fuera del CB1 y no lo subas a GitHub.
+Para leer antes de actualizar:
+- [Guía de actualización manual](docs/maintenance/actualizacion-manual.md)
+- [Guía del actualizador de MCU](docs/maintenance/actualizador.md)
+- [Política de actualizaciones](docs/maintenance/actualizaciones.md)
 
-Antes de cambios de firmware o sistema, crea también el backup privilegiado:
+## Navegación
 
-```bash
-sudo bash scripts/backup_system.sh
-```
+El [índice general](docs/README.md) organiza la documentación por temas. Desde el menú de terminal se puede saltar a cualquier documento por número, regresar al inicio o avanzar/retroceder entre apartados.
 
-Este segundo script requiere espacio libre suficiente y comprueba rutas críticas antes de crear el archivo.
+## Principios de mantenimiento
 
-## Estructura
+1. Separar sistema operativo, aplicaciones y firmware MCU: son capas distintas.
+2. Antes de actualizar, respaldar y verificar; nunca usar Git clean/reset sobre los repositorios de la máquina sin revisar los archivos locales.
+3. Compilar las MCU para el commit exacto de Klipper Host, no para una versión supuesta.
+4. No copiar pines, offsets, corrientes, termistores ni límites desde otra impresora sin validarlos.
+5. Conservar los binarios anteriores y los logs hasta que la máquina haya superado pruebas de impresión.
 
-- `docs/hardware/`: hardware e inventario.
-- `docs/installation/`: sistema operativo y línea base de software.
-- `docs/configuration/`: validación de configuración de la impresora.
-- [Plan de trabajo](docs/PLAN.md): fases y estado real de validación.
-- `docs/maintenance/`: actualizaciones, firmware y copias de seguridad.
-- `docs/recovery/`: recuperación documentada.
-- `scripts/`: herramientas de diagnóstico no destructivas.
-
-## Principios de seguridad
-
-1. Preservar el Klipper instalado y cualquier archivo local no versionado.
-2. No copiar `printer.cfg`, macros, pines, offsets ni límites de movimiento desde otra impresora sin validarlos.
-3. No compilar ni flashear firmware hasta verificar físicamente la revisión de placa y las opciones de `make menuconfig`.
-4. Crear y verificar una copia de seguridad antes de cualquier cambio.
-5. No incluir en el repositorio credenciales, API keys, direcciones públicas, datos de red, logs privados ni copias completas de configuración.
-6. Diferenciar claramente entre datos confirmados, declarados y pendientes.
-
-Consulta [CHANGELOG.md](CHANGELOG.md) para el historial.
+Consulta el [historial de cambios](CHANGELOG.md) para saber cómo evoluciona el repositorio.

@@ -1,35 +1,51 @@
-# Documentación — Ender 2 Pro Klipper
+# Índice general de documentación
 
-## Inicio del proyecto
-- [Plan de trabajo y estado de validación](PLAN.md)
+[Inicio del proyecto](../README.md) · [Arquitectura de la máquina](architecture/README.md)
 
-## Hardware
-- [Inventario del sistema CB1 / Manta E3EZ](hardware/inventario-sistema.md)
-- [Perfiles MCU de referencia para Manta E3EZ y CB1](hardware/manta-e3ez-perfiles.md)
+Esta documentación está organizada para que el propietario pueda empezar por entender la máquina y, después, mantenerla sin confundir las distintas capas de software y firmware.
 
-## Diagnósticos
-- [Informe de diagnóstico del 21-12-2026](diagnosticos/2026-12-21.md)
+## 1. Conoce la máquina
 
-## Instalación y software
-- [Línea base Bookworm y estrategia Trixie](installation/linea-base.md)
+- [Arquitectura: cómo funciona Ender 2 Pro + Manta E3EZ + CB1](architecture/README.md)
+- [Inventario de hardware y software realmente instalado](hardware/inventario-sistema.md)
+- [Perfiles de firmware MCU Manta y CB1](hardware/manta-e3ez-perfiles.md)
+- [Configuración de impresora y datos que deben verificarse](configuration/README.md)
+- [Línea base de Armbian, Klipper y servicios](installation/linea-base.md)
 
-## Configuración
-- [Configuración de impresora: requisitos de validación](configuration/README.md)
+## 2. Mantén y actualiza la máquina
 
-## Mantenimiento
-- [Actualizador de firmware Bookworm/Trixie](maintenance/actualizador.md)
-- [Política de actualizaciones](maintenance/actualizaciones.md)
-- [Adaptación de la arquitectura del proyecto Ender 3 V2](maintenance/reutilizacion-ender3-v2.md)
-- [Copias de seguridad y privacidad](maintenance/seguridad-backups.md)
+- [Actualización manual de aplicaciones desde Mainsail](maintenance/actualizacion-manual.md)
+- [Actualizador supervisado de firmware Manta + CB1](maintenance/actualizador.md)
+- [Política: qué actualizar, en qué orden y qué no mezclar](maintenance/actualizaciones.md)
+- [Backups, integridad y privacidad](maintenance/seguridad-backups.md)
 
-## Recuperación
-- [Estado y requisitos para habilitar la recuperación](recovery/README.md)
+## 3. Diagnóstico y recuperación
 
-## Herramientas
+- [Diagnóstico inicial histórico del 21-12-2026](diagnosticos/2026-12-21.md)
+- [Recuperación y rollback](recovery/README.md)
+
+## 4. Desarrollo y trazabilidad del proyecto
+
+- [Plan de trabajo y validación pendiente](PLAN.md)
+- [Reutilización de la arquitectura del proyecto Ender 3 V2](maintenance/reutilizacion-ender3-v2.md)
+- [Historial de cambios](../CHANGELOG.md)
+
+## Herramientas desde el CB1
+
 Desde la raíz del repositorio:
 
-```bash
+~~~bash
 bash scripts/menu.sh
-```
+~~~
 
-El menú permite navegar por la documentación, ejecutar un diagnóstico de solo lectura, crear backups y abrir el actualizador de firmware. El actualizador admite Debian 12 Bookworm y Debian 13 Trixie; su primera ejecución en esta impresora queda pendiente de validar los perfiles y el estado de los backups.
+El menú ofrece navegación por todos los documentos, diagnóstico de solo lectura, backups y acceso al actualizador. En los documentos, las teclas de navegación permiten volver al índice, al inicio, ir al apartado anterior/siguiente o saltar directamente a otro número.
+
+Para obtener información actualizada del sistema:
+
+~~~bash
+bash scripts/diagnostico.sh
+bash scripts/firmware_manager.sh --status
+bash scripts/update_system.sh --check
+~~~
+
+El diagnóstico es de solo lectura. El estado de firmware permite consultar perfiles y artefactos sin flashear. El preflight de actualización no instala ni modifica nada.

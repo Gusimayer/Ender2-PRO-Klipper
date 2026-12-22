@@ -1,65 +1,65 @@
-# Política de actualizaciones
+# Política de actualizaciones — qué se actualiza y cómo
 
-## Regla principal
+[Inicio](../../README.md) · [Índice](../README.md) · [Arquitectura](../architecture/README.md) · [Guía manual](actualizacion-manual.md) · [Actualizador MCU](actualizador.md)
 
-No realizar actualizaciones en una impresora operativa sin copia de seguridad comprobada, revisión de cambios y plan de reversión.
+## La regla más importante: no existe una única actualización
 
-## Capas independientes
+La impresora está formada por varias capas. Actualizar Klipper Host no es lo mismo que actualizar el firmware de la Manta ni actualizar Armbian. Cada operación tiene su propio mecanismo y sus propios riesgos.
 
-1. **Sistema Armbian/Debian:** paquetes y kernel.
-2. **Klipper Host:** código Python y dependencias del host.
-3. **Moonraker y frontends:** Moonraker, Mainsail y KlipperScreen.
-4. **Servicios auxiliares:** Obico, Crowsnest, timelapse y otros, solo si se usan.
-5. **MCU de la impresora:** firmware de la Manta STM32G0B1.
-6. **MCU Linux CB1:** ejecutable `klipper_mcu`, solo si se requiere y se valida.
+| Capa | Qué contiene | Cómo se actualiza |
+|---|---|---|
+| Sistema operativo | Armbian, paquetes Debian, kernel, Device Tree y arranque | Administración del sistema, por separado y con copia de seguridad |
+| Klipper Host | Código Python que coordina la impresión | Manualmente desde Mainsail → Update Manager |
+| Moonraker | API entre Mainsail y Klipper | Mainsail → Update Manager |
+| Interfaz y complementos | Mainsail, KlipperScreen, Obico, Crowsnest u otros que se utilicen | Mainsail → Update Manager o método propio del componente |
+| MCU principal | Firmware STM32G0B1 en la Manta | Actualizador de este proyecto; USB DFU |
+| MCU Linux | Ejecutable klipper-mcu del CB1 | Actualizador de este proyecto; instalación transaccional |
 
-Una actualización de una capa no autoriza a actualizar las demás.
+El actualizador de MCU no descarga ni instala actualizaciones APT y no modifica Klipper Host, Moonraker, Mainsail, kernel ni Armbian.
 
-## Bookworm
+## Orden recomendado para una actualización normal
 
-Bookworm es la plataforma de referencia real de este proyecto. `scripts/update_system.sh` admite Debian 12 Bookworm y Debian 13 Trixie, comprueba el identificador de versión y valida el CB1 ARM64 antes de cualquier operación. GitHub Actions incluye pruebas que aceptan Bookworm/Trixie y rechazan otras distribuciones.
+1. Comprueba el estado de la impresora y crea backups verificados.
+2. Actualiza manualmente un componente de software desde Mainsail Update Manager, sin mezclarlo con una actualización de sistema operativo.
+3. Espera a que Klipper vuelva a READY y comprueba la consola.
+4. Si se actualizó Klipper Host, compila y actualiza ambas MCU con el firmware correspondiente al commit exacto del Host.
+5. Comprueba sensores, temperaturas, sonda, homing y movimientos de forma supervisada.
+6. Conserva los logs, manifiestos, binarios previos y backups externos.
 
-## Trixie
+No es obligatorio actualizar todos los componentes cada vez. Lee los cambios y las dependencias antes de aceptar una actualización.
 
-Trixie se considerará una plataforma adicional y no una migración automática. Antes de declarar soporte hay que probar:
-- instalación limpia de las dependencias;
-- servicios systemd;
-- permisos y planificación en tiempo real;
-- comunicación USB con STM32G0B1;
-- MCU Linux del CB1;
-- periféricos conectados;
-- recuperación tras reinicio y pérdida de alimentación.
+## Bookworm y Trixie
 
-## Klipper local modificado
+La instalación real de esta Ender 2 Pro es Armbian 26.11.9 / Debian 12 Bookworm, con kernel vendor 6.6.66-vendor-sunxi64. El actualizador de MCU reconoce Debian 12 Bookworm y Debian 13 Trixie sobre CB1 ARM64.
 
-En la captura de 21-12-2026, el repositorio Klipper estaba 148 commits detrás de upstream y contenía archivos MMU sin seguimiento. El propietario confirmó que MMU/Happy Hare ya no se utiliza en esta impresora. Está prohibido usar sobre ese árbol:
-- `git pull` o `git merge`;
-- `git reset --hard`;
-- `git clean`;
-- cambio de rama;
-- reinstalación sobre el mismo directorio.
+La admisión de Trixie por el script no significa que esta impresora haya migrado a Trixie ni que se deba migrar. Las actualizaciones del kernel, Device Tree, U-Boot y Armbian requieren una evaluación independiente de compatibilidad con CB1.
 
-Primero se debe crear una copia completa que incluya archivos ocultos y no versionados, calcular un checksum y estudiar las dependencias MMU. La actualización debe probarse en un worktree o copia aislada.
+## Requisitos para firmware MCU
 
-## Firmware
+- Impresora en reposo y Moonraker en READY.
+- Alimentación estable y supervisión presencial.
+- Al menos 1 GiB libre en la raíz.
+- Paquetes dpkg sin operaciones pendientes.
+- Backup de usuario y backup privilegiado verificados.
+- Perfil de firmware validado y compilado desde el commit instalado.
+- SHA256 del artefacto y manifiesto comprobados.
+- Confirmación explícita de cada operación de escritura.
+- Verificación de reenumeración de la Manta y READY tras programarla.
+- Rollback disponible para el ejecutable MCU Linux del CB1.
 
-No compilar ni flashear hasta confirmar revisión de placa, chip, bootloader, reloj, comunicación, offset y método de programación. El nombre del dispositivo serie no basta para decidir todas las opciones de `make menuconfig`.
+## Archivos locales no versionados
 
-Toda operación de firmware requiere:
-- impresora sin impresión activa ni pausada;
-- alimentación estable;
-- copia de seguridad verificada;
-- artefacto con manifiesto y SHA256;
-- confirmación manual de la operación;
-- verificación posterior de comunicación y estado READY.
+El árbol activo de Klipper conserva módulos antiguos Happy Hare/MMU sin seguimiento que el propietario confirmó que ya no utiliza. El gestor de firmware tolera exclusivamente las rutas conocidas y no las elimina. No ejecutar git clean, git reset --hard ni borrar esos archivos como parte de una actualización.
 
-## Gestor de actualizaciones
+Moonraker también conserva archivos locales sin seguimiento. Revisarlos por separado; no asumir que son prescindibles.
 
-Las actualizaciones de Klipper/Moonraker/frontend se mantendrán diferenciadas de las de MCU. La interfaz Mainsail Update Manager puede utilizarse para componentes que gestione correctamente; revisar individualmente los cambios de sistema antes de aceptar actualizaciones del kernel, bootloader, Device Tree o firmware de Armbian.
+## Política del ajuste RT
 
+Esta unidad necesita kernel.sched_rt_runtime_us=-1 con CONFIG_RT_GROUP_SCHED=y para que klipper-mcu pueda usar SCHED_FIFO. No cambiar o retirar el ajuste sin probar antes el arranque y la comunicación del MCU Linux. El valor -1 desactiva el límite global de tiempo RT y tiene el riesgo de que una tarea RT defectuosa monopolice la CPU.
 
-## Actualizador de firmware de esta máquina
+## Documentación relacionada
 
-El script principal es [`scripts/update_system.sh`](../../scripts/update_system.sh). Admite Debian 12 Bookworm y Debian 13 Trixie y programa exclusivamente la MCU STM32G0B1 de la Manta y la MCU Linux del CB1. No instala paquetes APT ni actualiza Klipper Host, Moonraker, Mainsail, kernel o Armbian.
-
-Consulta la [guía completa del actualizador](actualizador.md). El proceso exige backups, preflight, confirmaciones manuales y comprobación de READY; no es una actualización desatendida.
+- [Actualizar aplicaciones manualmente desde Mainsail](actualizacion-manual.md)
+- [Actualizar Manta y CB1 con el asistente](actualizador.md)
+- [Backups](seguridad-backups.md)
+- [Recuperación](../recovery/README.md)
