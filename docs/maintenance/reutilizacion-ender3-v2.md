@@ -1,78 +1,54 @@
-# Reutilización del proyecto Ender 3 V2
+# Reutilización del proyecto Ender 3 V2 — origen de la arquitectura de mantenimiento
 
-Proyecto de referencia: [Gusimayer/Ender3-V2-Klipper](https://github.com/Gusimayer/Ender3-V2-Klipper), rama de trabajo `maintenance/update-system-v2`.
+[Inicio](../../README.md) · [Índice](../README.md) · [Arquitectura actual](../architecture/README.md) · [Actualizador MCU](actualizador.md)
 
-La instalación Ender 2 Pro utiliza el mismo conjunto base declarado: BIGTREETECH Manta E3EZ + CB1. Por eso podemos reutilizar la arquitectura de mantenimiento del proyecto hermano, pero no sus archivos de configuración de impresora.
+Proyecto de referencia: [Gusimayer/Ender3-V2-Klipper](https://github.com/Gusimayer/Ender3-V2-Klipper).
 
-## Componentes técnicos reutilizables
+Este documento explica de dónde procede parte de la arquitectura de mantenimiento. Ya no describe tareas pendientes de portar: los scripts se adaptaron al CB1 de esta Ender 2 Pro y el ciclo de actualización de ambas MCU se completó el 21-12-2026.
 
-### Firmware Manager
+## Qué se reutilizó
 
-El proyecto hermano separa la compilación en perfiles aislados:
-- Manta STM32G0B1.
-- CB1 Linux Process.
+- Perfiles de firmware independientes para Manta STM32G0B1 y CB1 Linux Process.
+- Worktrees Git aislados para compilar desde un commit concreto de Klipper.
+- Manifiestos, commit de origen, hash de configuración y SHA256 de cada artefacto.
+- Programación de la Manta por USB DFU con preflight, log y verificación de reenumeración.
+- Instalación transaccional de klipper-mcu en el CB1 con copia del ejecutable anterior y rollback.
+- Actualizador por fases, backups, diagnóstico de solo lectura y menú de utilidades.
 
-Cada perfil mantiene su propio `.config`, worktree, artefactos, manifiesto, commit de origen y SHA256. Compilar no instala ni flashea automáticamente. También conserva los artefactos anterior y actual para facilitar una comparación.
+## Qué se adaptó a Ender 2 Pro
 
-Esta arquitectura se mantendrá en Ender 2 Pro. Los parámetros de perfil se deben verificar con la unidad actual antes de habilitar compilaciones operativas.
+| Área | Decisión aplicada |
+|---|---|
+| Impresora | Ender 2 Pro, no Ender 3 V2 |
+| Controladora | BIGTREETECH Manta E3EZ + CB1 |
+| Sistema operativo | Armbian / Debian 12 Bookworm, kernel vendor existente |
+| Klipper Host | El commit activo de esta instalación es la fuente de compilación |
+| Archivos locales | Se preservan los módulos Happy Hare/MMU antiguos y conocidos; no se limpian con Git |
+| Copias | Rutas y nombre específicos de Ender 2 Pro |
+| Configuración de máquina | No se copian pines, recorrido, límites, termistores ni offsets de la Ender 3 V2 |
 
-### Programación de la Manta
+## Resultado real en esta impresora
 
-El proyecto hermano utiliza la ruta DFU por USB de Klipper, con comprobación del artefacto, manifiesto, SHA256, identidad del dispositivo, estado READY y estado de impresión. Detiene Klipper temporalmente para liberar el puerto, registra la operación y comprueba la reenumeración y el retorno a READY.
+El 21-12-2026 se completó el ciclo de firmware desde Klipper v0.14.0-17-g9ef7a5b01:
 
-La implementación Ender 2 Pro deberá conservar estas salvaguardas, pero no se publicará ni habilitará el flasheador hasta verificar el bootloader, reloj, comunicación y revisión de placa.
+- Manta STM32G0B1: compilación, USB DFU, reenumeración y READY verificados.
+- CB1 Linux MCU: ejecutable ELF AArch64 instalado transaccionalmente y READY confirmado.
+- El ejecutable anterior de la MCU Linux quedó conservado para rollback.
+- El propietario verificó Mainsail, sensores y funcionamiento el 22-12-2026.
 
-### MCU Linux del CB1
+Los parámetros de ambos perfiles y los SHA256 están registrados en [Perfiles MCU](../hardware/manta-e3ez-perfiles.md).
 
-El instalador de referencia reemplaza el ejecutable MCU Linux de forma transaccional:
-- verifica que el artefacto sea ELF ARM64;
-- comprueba dependencias dinámicas;
-- conserva el binario anterior y su SHA256;
-- detiene servicios de forma controlada;
-- instala el nuevo ejecutable;
-- restaura el anterior si falla la operación;
-- exige que Klipper vuelva a READY.
+## Qué no debe reutilizarse
 
-Este comportamiento se adoptará, ajustando rutas y unidades al CB1 actual.
+La reutilización de herramientas de mantenimiento no significa que se puedan copiar los archivos propios de otra impresora. No trasladar desde Ender 3 V2:
+- printer.cfg, macros ni includes;
+- mapeo de pines y conectores;
+- parámetros de motores y drivers;
+- dimensiones, límites y velocidades;
+- offsets, sondas, termistores ni límites térmicos.
 
-### Actualizador por fases
+Toda esa información debe salir de la máquina física y de su configuración activa.
 
-El actualizador de Ender 3 V2 utiliza un estado persistente para evitar repetir a ciegas una etapa de firmware. El nuevo actualizador deberá separar, como mínimo:
-1. preflight no destructivo;
-2. backup de usuario y sistema;
-3. compilación y validación de artefactos;
-4. programación de la Manta, si está justificada;
-5. comprobación manual de Mainsail y READY;
-6. actualización de MCU Linux CB1, si está justificada;
-7. verificación final.
+## Navegación
 
-No se ejecutarán las actualizaciones de Klipper Host, Moonraker, Mainsail ni paquetes del sistema dentro del flasheador MCU.
-
-## Adaptaciones obligatorias para Ender 2 Pro
-
-| Área | Proyecto Ender 3 V2 | Adaptación necesaria |
-|---|---|---|
-| Impresora | Ender 3 V2 | Ender 2 Pro |
-| Placa/SBC | Manta E3EZ + CB1 | Mismo conjunto declarado; verificar revisión |
-| Sistema | Debian 13 Trixie | Bookworm 12 como plataforma inicial |
-| Kernel | Kernel vendor Armbian de su instalación | Conservar 6.6.66-vendor-sunxi64 salvo procedimiento probado |
-| Klipper | Rama y commit del proyecto anterior | Usar el commit observado en el CB1 actual como línea base |
-| Árbol de trabajo | El script de referencia exige árbol limpio | Preservar y clasificar los módulos MMU locales sin seguimiento |
-| Backup | Rutas Ender 3 V2 | Rutas y nombre Ender 2 Pro |
-| Configuración de máquina | Ender 3 V2 | No reutilizar pines, recorrido, límites ni offsets |
-
-## Particularidad crítica del Klipper actual
-
-En la captura de 21-12-2026:
-- Klipper está en commit `c707dd19214709dc23684b254a68e3bf69e4cfb3`.
-- El repositorio está 148 commits detrás de `origin/master`.
-- El árbol contiene módulos MMU sin seguimiento.
-- Moonraker reporta la versión con sufijo `-dirty`.
-
-El proyecto hermano rechaza compilar si encuentra cambios locales en el repositorio de origen. No se debe relajar esa protección sin sustituirla por una estrategia explícita de preservación y reproducibilidad.
-
-La nueva implementación debe respaldar primero el árbol completo, identificar los módulos MMU y compilar en un worktree separado fijado al commit que usa el host, siempre que se demuestre que no hay cambios versionados que afecten al código MCU. No ejecutar `git pull`, `git reset`, `git clean` ni cambiar de rama en el Klipper operativo.
-
-## Estado
-
-La documentación de referencia se ha recuperado y adaptado. Los scripts de firmware y actualización aún no se han portado ni habilitado para la Ender 2 Pro.
+[← Índice general](../README.md) · [↑ Inicio](../../README.md) · [Arquitectura actual](../architecture/README.md) · [Actualizador MCU](actualizador.md)
